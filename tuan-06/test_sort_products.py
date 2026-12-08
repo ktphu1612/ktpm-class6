@@ -48,6 +48,7 @@ def tao_driver():
     options.platform_name = "Android"
     options.automation_name = "UiAutomator2"
     options.device_name = DEVICE_NAME
+    options.udid = DEVICE_NAME
     options.app_package = "com.swaglabsmobileapp"
     options.app_activity = "com.swaglabsmobileapp.MainActivity"
 
