@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Nhóm A1 – Tuần 11: Trình bày vòng 2 &amp; Page Object Model</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #10243e;
+    background: #dfe5ec;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .slide {
+    position: relative;
+    width: 13.333in;
+    height: 7.5in;
+    overflow: hidden;
+    background: #ffffff;
+    page-break-after: always;
+    break-after: page;
+  }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  @media screen {
+    body { padding: 24px 0; }
+    .slide { margin: 0 auto 24px; box-shadow: 0 10px 36px rgba(15, 39, 66, .22); }
+  }
+
+  .top { position: absolute; top: .44in; left: .64in; right: .64in; }
+  .kicker {
+    font-size: 9pt; font-weight: 700; letter-spacing: .16em;
+    color: #0e7c86; text-transform: uppercase; margin-bottom: .05in;
+  }
+  h2 { margin: 0; font-size: 24.5pt; line-height: 1.12; letter-spacing: -.01em; color: #0f2742; }
+  .rule { width: .72in; height: 4px; background: #f2a93b; border-radius: 4px; margin-top: .1in; }
+  .content { position: absolute; top: 1.48in; left: .64in; right: .64in; bottom: .6in; }
+  .content.vcenter { display: flex; flex-direction: column; justify-content: center; }
+  .foot {
+    position: absolute; left: .64in; right: .64in; bottom: .24in;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 8.3pt; color: #7b8a9a; letter-spacing: .04em;
+    border-top: 1px solid #e2e8ef; padding-top: .08in;
+  }
+  .foot b { color: #42566a; font-weight: 600; }
+  .pnum { font-weight: 700; color: #0e7c86; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.9pt;
+    background: #eef3f7;
+    padding: .01in .045in;
+    border-radius: .035in;
+    color: #0b5b63;
+  }
+
+  /* Cover & Closing */
+  .darkslide {
+    background:
+      radial-gradient(900px 600px at 88% 12%, rgba(14, 124, 134, .42), transparent 60%),
+      radial-gradient(700px 500px at 78% 88%, rgba(242, 169, 59, .16), transparent 65%),
+      #0b1f35;
+    color: #fff;
+  }
+  .darkslide::before {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.032) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.032) 1px, transparent 1px);
+    background-size: .45in .45in;
+  }
+  .darkslide .foot { border-top-color: rgba(255,255,255,.14); color: #7fa3bf; }
+  .darkslide .foot b { color: #c9d7e4; }
+  .darkslide .pnum { color: #7ee0e7; }
+  .darkslide code { background: rgba(126,224,231,.15); color: #9deef3; }
+
+  .cover .inner { position: absolute; left: .82in; top: .95in; width: 7.5in; z-index: 2; }
+  .cover .badge {
+    display: inline-block; padding: .07in .18in; border: 1px solid rgba(126, 224, 231, .55);
+    border-radius: 999px; color: #a9eef2; font-size: 9pt; font-weight: 700;
+    letter-spacing: .12em; text-transform: uppercase; margin-bottom: .22in;
+  }
+  .cover h1 { margin: 0; font-size: 40pt; line-height: 1.07; letter-spacing: -.02em; font-weight: 800; }
+  .cover h1 span { color: #7ee0e7; }
+  .cover .sub { margin-top: .22in; font-size: 14.5pt; line-height: 1.48; color: #c9d7e4; max-width: 7in; }
+  .cover .sub b { color: #fff; }
+  .cover .stats { display: flex; gap: .22in; margin-top: .3in; }
+  .cover .stat {
+    background: rgba(255,255,255,.06); border: 1px solid rgba(126,224,231,.25);
+    border-radius: .11in; padding: .13in .18in; min-width: 1.55in;
+  }
+  .cover .stat .num { font-size: 22pt; font-weight: 800; color: #7ee0e7; line-height: 1.05; }
+  .cover .stat .lbl { font-size: 8.5pt; color: #b9cad9; margin-top: .04in; }
+  .cover .meta {
+    position: absolute; left: .82in; bottom: .68in; z-index: 2;
+    display: flex; gap: .46in;
+  }
+  .cover .meta .label { font-size: 8pt; letter-spacing: .14em; color: #7fa3bf; text-transform: uppercase; margin-bottom: .04in; }
+  .cover .meta .value { font-size: 10.6pt; color: #fff; font-weight: 600; }
+  .cover .rightbox {
+    position: absolute; right: .75in; top: 1.05in; width: 4.15in; z-index: 2;
+    background: rgba(9, 25, 41, .9); border: 1px solid rgba(126, 224, 231, .3);
+    border-radius: .14in; padding: .2in .22in; box-shadow: 0 20px 50px rgba(0,0,0,.4);
+  }
+  .cover .rightbox .rtitle { font-size: 8.4pt; letter-spacing: .14em; text-transform: uppercase; color: #f2a93b; font-weight: 700; margin-bottom: .1in; }
+  .cover .rightbox pre { margin: 0; font-family: Consolas, monospace; font-size: 8.5pt; line-height: 1.58; color: #d6e8f5; }
+  .cover .rightbox .kw { color: #7ee0e7; }
+  .cover .rightbox .st { color: #f6c36e; }
+
+  /* Tables & Cards */
+  table { width: 100%; border-collapse: collapse; font-size: 9.4pt; }
+  thead th {
+    background: #0f2742; color: #fff; text-align: left; padding: .085in .1in;
+    font-size: 8.4pt; letter-spacing: .04em; text-transform: uppercase;
+  }
+  thead th:first-child { border-radius: .07in 0 0 0; }
+  thead th:last-child { border-radius: 0 .07in 0 0; }
+  tbody td { padding: .082in .1in; border-bottom: 1px solid #e3eaf1; vertical-align: top; color: #3e5367; line-height: 1.35; }
+  tbody tr:nth-child(even) td { background: #f7fafc; }
+  tbody td:first-child { font-weight: 700; color: #0f2742; }
+  .pass { display: inline-block; background: #e7f6ee; color: #167a4a; font-weight: 700; font-size: 8pt; padding: .02in .08in; border-radius: 999px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .24in; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .2in; }
+  .card {
+    background: #f6f9fc; border: 1px solid #dfe8f1; border-radius: .12in;
+    padding: .18in .2in .16in; position: relative; overflow: hidden;
+  }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 4px; background: #0e7c86; }
+  .card.warn::before { background: #f2a93b; }
+  .card.dark::before { background: #0f2742; }
+  .card.red::before { background: #c0504d; }
+  .card .tag { font-size: 8pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #0e7c86; margin-bottom: .05in; }
+  .card.warn .tag { color: #c47d0e; }
+  .card.red .tag { color: #b53f3c; }
+  .card h3 { margin: 0 0 .07in; font-size: 13.5pt; color: #0f2742; }
+  .card p { margin: 0; font-size: 10pt; line-height: 1.44; color: #43576b; }
+  .card ul { margin: .06in 0 0; padding-left: .17in; }
+  .card li { font-size: 9.7pt; line-height: 1.42; color: #43576b; margin-bottom: .04in; }
+  .card li b { color: #0f2742; }
+
+  .codepanel { background: #0d2238; border-radius: .11in; padding: .14in .17in; color: #d7e6f2; }
+  .codepanel pre { margin: 0; font-family: Consolas, monospace; font-size: 8.4pt; line-height: 1.5; white-space: pre; }
+  .codepanel .kw { color: #7ee0e7; }
+  .codepanel .st { color: #f6c36e; }
+  .codepanel .cm { color: #7f9cb4; font-style: italic; }
+
+  .diagrambox {
+    background: #f8fbfd; border: 1px solid #d9e5ef; border-radius: .13in;
+    padding: .12in .16in; height: 4.15in;
+  }
+  .diagrambox svg { width: 100%; height: 100%; display: block; }
+  .diagrambox text { font-family: "Segoe UI", Arial, sans-serif; }
+
+  .shots2 { display: flex; gap: .18in; justify-content: center; align-items: flex-start; }
+  .shot { text-align: center; }
+  .shot img {
+    height: 3.55in; width: auto; border-radius: .11in; border: 2px solid #d9e5ef;
+    box-shadow: 0 8px 20px rgba(15,39,66,.14); display: block; margin: 0 auto;
+  }
+  .shot.wide img { height: 2.05in; width: auto; }
+  .shot .cap { font-size: 8.3pt; color: #5a6b7b; margin-top: .07in; line-height: 1.35; }
+
+  .reportimg {
+    width: 100%; border-radius: .1in; border: 2px solid #cfdce8;
+    box-shadow: 0 10px 26px rgba(15,39,66,.14); display: block;
+  }
+
+  .callout {
+    margin-top: .14in; background: #eef8f8; border: 1px solid #b9dfe2; border-left: 5px solid #0e7c86;
+    border-radius: .09in; padding: .11in .16in; font-size: 9.8pt; line-height: 1.42; color: #2b4857;
+  }
+  .callout b { color: #0f2742; }
+
+  .closing .inner { position: absolute; left: .78in; top: .72in; right: .78in; z-index: 2; }
+  .closing h2 { color: #fff; font-size: 29pt; }
+  .closing .lead { color: #b9cad9; font-size: 12pt; margin-top: .07in; }
+  .takeaways { display: grid; grid-template-columns: repeat(3, 1fr); gap: .18in; margin-top: .28in; }
+  .takeaway {
+    background: rgba(255,255,255,.06); border: 1px solid rgba(126,224,231,.24);
+    border-radius: .12in; padding: .16in .18in;
+  }
+  .takeaway .n { font-size: 9pt; font-weight: 800; color: #f2a93b; letter-spacing: .12em; }
+  .takeaway h3 { margin: .06in 0 .06in; font-size: 13pt; color: #fff; }
+  .takeaway p { margin: 0; font-size: 9.6pt; line-height: 1.44; color: #c4d5e3; }
+  .nextrow { display: grid; grid-template-columns: 1fr 1fr; gap: .18in; margin-top: .22in; }
+  .nextbox {
+    background: rgba(126,224,231,.08); border-left: 4px solid #7ee0e7;
+    border-radius: .08in; padding: .13in .18in;
+  }
+  .nextbox.amber { background: rgba(242,169,59,.1); border-left-color: #f2a93b; }
+  .nextbox .tag { font-size: 8.2pt; letter-spacing: .12em; color: #7ee0e7; font-weight: 700; text-transform: uppercase; }
+  .nextbox.amber .tag { color: #f2a93b; }
+  .nextbox p { margin: .04in 0 0; font-size: 10pt; color: #dbe7f1; line-height: 1.42; }
+  .closing .qmark {
+    position: absolute; right: .85in; bottom: .25in; font-size: 135pt; line-height: 1;
+    color: rgba(126,224,231,.08); font-weight: 800; z-index: 1;
+  }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: COVER -->
+<section class="slide darkslide cover">
+  <div class="inner">
+    <div class="badge">Tuần 11 · Trình bày vòng 2 (Lượt 1/4 nhóm App)</div>
+    <h1>KIỂM THỬ TỰ ĐỘNG<br><span>SWAG LABS · POM</span></h1>
+    <div class="sub">
+      Tổng hợp <b>Đăng nhập + 5 chức năng (Tuần 6–10)</b> trên Android,<br>
+      tái cấu trúc theo <b>Page Object Model</b> &amp; kiểm chứng ổn định 3 lần liên tiếp.
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">6</div><div class="lbl">Cụm chức năng (T5–T10)</div></div>
+      <div class="stat"><div class="num">14 / 14</div><div class="lbl">Ca kiểm thử POM PASSED</div></div>
+      <div class="stat"><div class="num">42 / 42</div><div class="lbl">3 lần chạy liên tiếp 100%</div></div>
+    </div>
+  </div>
+  <div class="rightbox">
+    <div class="rtitle">Cấu trúc Page Object (tuan-11/)</div>
+    <pre>tuan-11/
+├─ <span class="kw">locators.py</span>         <span class="st"># 6.4 Locators</span>
+├─ <span class="kw">elements.py</span>         <span class="st"># 6.3 Page elements</span>
+├─ <span class="kw">conftest.py</span>         <span class="st"># pytest fixtures</span>
+├─ pages/              <span class="st"># 6.2 Page objects</span>
+│  ├─ base_page.py
+│  ├─ login_page.py
+│  ├─ products_page.py
+│  ├─ product_detail_page.py
+│  ├─ drawing_page.py
+│  └─ cart_page.py
+└─ tests/              <span class="st"># 6.1 Test cases</span>
+   └─ test_pom_swaglabs.py</pre>
+  </div>
+  <div class="meta">
+    <div><div class="label">Nhóm thực hiện</div><div class="value">Nhóm A1 (A48546 · A48942 · A48268 · A49047)</div></div>
+    <div><div class="label">Công cụ</div><div class="value">Appium 2 · UiAutomator2 · Python · pytest-html</div></div>
+  </div>
+  <div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Vòng 2</span><span class="pnum">01 / 10</span></div>
+</section>
+
+<!-- SLIDE 2: ROADMAP T4-T11 -->
+<section class="slide">
+  <div class="top">
+    <div class="kicker">01 · Tổng quan phạm vi kiểm thử</div>
+    <h2>Hành trình Tuần 4 → Tuần 11 trên Swag Labs Android</h2>
+    <div class="rule"></div>
+  </div>
+  <div class="content vcenter">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:.75in;">Tuần</th>
+          <th style="width:2.15in;">Chức năng kiểm thử</th>
+          <th style="width:2.1in;">Tài liệu selenium-python</th>
+          <th>API / kỹ thuật nổi bật áp dụng</th>
+          <th style="width:1.05in;">Kết quả</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>T4–T5</td><td>Cài môi trường, Smoke &amp; Đăng nhập</td><td>Locators, Assertions</td><td><code>UiAutomator2Options</code>, <code>ACCESSIBILITY_ID</code>, <code>ViewGroup→TextView</code></td><td><span class="pass">4/4 PASS</span></td></tr>
+        <tr><td>T6</td><td>Chức năng 1: Sắp xếp sản phẩm</td><td><code>5.1</code>, <code>5.2</code>, <code>7.5</code>, <code>7.1</code></td><td><code>WebDriverWait</code>, <code>implicitly_wait(0)</code>, <code>find_elements</code>, <code>TimeoutException</code></td><td><span class="pass">4/4 PASS</span></td></tr>
+        <tr><td>T7</td><td>Chức năng 2: Chi tiết SP &amp; quay lại</td><td><code>3.6</code>, <code>5.1</code>, <code>7.19</code>, <code>7.1</code></td><td><code>driver.back()</code>, <code>mobile: scrollGesture</code>, <code>ANDROID_UIAUTOMATOR</code>, <code>StaleElement</code></td><td><span class="pass">4/4 PASS</span></td></tr>
+        <tr><td>T8</td><td>Chức năng 3: Màn DRAWING &amp; quyền</td><td><code>7.2</code>, <code>3.5</code>, <code>7.20</code></td><td><code>ActionBuilder</code>, <code>PointerInput</code>, <code>mobile: dragGesture</code>, <code>switch_to.alert</code>, <code>screenshot</code></td><td><span class="pass">3/3 PASS</span></td></tr>
+        <tr><td>T9</td><td>Chức năng 4: Giỏ hàng YOUR CART</td><td><code>5.1</code>, <code>7.20</code>, <code>4.3</code></td><td><code>find_elements</code>, XPath tương đối trong <code>test-Item</code>, gia cố <code>udid</code> &amp; chạy 3 lần</td><td><span class="pass">3/3 × 3</span></td></tr>
+        <tr><td>T10</td><td>Chức năng 5: Xoay dọc / ngang</td><td><code>7.19</code>, <code>7.20</code>, <code>8.7</code></td><td><code>orientation</code>, <code>get_window_size</code>, <code>size</code>, <code>location</code>, <code>save_screenshot</code></td><td><span class="pass">3/3 PASS</span></td></tr>
+        <tr><td><b>T11</b></td><td><b>Tổ chức lại toàn bộ theo POM</b></td><td><b><code>6.1</code>, <code>6.2</code>, <code>6.3</code>, <code>6.4</code></b></td><td><b><code>locators.py</code>, <code>BasePageElement</code>, 6 Page classes, <code>pytest fixture</code>, <code>pytest-html</code></b></td><td><span class="pass">14/14 × 3</span></td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <b>Độ phủ kiểm thử:</b> Mỗi cụm chức năng đều có cả kịch bản hợp lệ và tối thiểu <b>1 ca sai / ngoại lệ / biên</b>, không sử dụng <code>time.sleep()</code>, toàn bộ <b>35 bài kiểm thử</b> trong kho mã đều được <code>pytest</code> thu thập và chạy sạch.
+    </div>
+  </div>
+  <div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Vòng 2</span><span class="pnum">02 / 10</span></div>
+</section>
+
+<!-- SLIDE 3: POM ARCHITECTURE SVG -->
+<section class="slide">
+  <div class="top">
+    <div class="kicker">02 · Kiến trúc Page Object Model (Mục 6.1 – 6.4)</div>
+    <h2>Tách biệt kịch bản kiểm thử khỏi chi tiết giao diện</h2>
+    <div class="rule"></div>
+  </div>
+  <div class="content vcenter">
+    <div class="diagrambox">
+      <svg viewBox="0 0 1200 395" role="img" aria-label="Sơ đồ kiến trúc Page Object Model">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#0e7c86"/>
+          </marker>
+        </defs>
+        <!-- Layer 1: Tests & Fixtures -->
+        <rect x="20" y="18" width="1160" height="86" rx="14" fill="#eef8f8" stroke="#9fd3d8"/>
+        <text x="40" y="42" font-size="11.5" font-weight="700" fill="#0e7c86" letter-spacing="1.2">TẦNG 1 · TEST CASES (6.1) &amp; FIXTURES</text>
+        <rect x="40" y="54" width="680" height="38" rx="8" fill="#0f2742"/>
+        <text x="380" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">tests/test_pom_swaglabs.py (14 test case · chỉ gọi hàm nghiệp vụ &amp; assert)</text>
+        <rect x="750" y="54" width="410" height="38" rx="8" fill="#0e7c86"/>
+        <text x="955" y="78" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">conftest.py (driver session + app_sach function)</text>
+
+        <!-- Layer 2: Page Object Classes -->
+        <rect x="20" y="132" width="1160" height="108" rx="14" fill="#f6f9fc" stroke="#c8d9e8"/>
+        <text x="40" y="156" font-size="11.5" font-weight="700" fill="#0f2742" letter-spacing="1.2">TẦNG 2 · PAGE OBJECT CLASSES (6.2)</text>
+        <rect x="40" y="170" width="208" height="54" rx="9" fill="#fff" stroke="#0e7c86" stroke-width="1.8"/>
+        <text x="144" y="193" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f2742">LoginPage</text>
+        <text x="144" y="211" text-anchor="middle" font-size="10" fill="#5a7086">username, password, login()</text>
+
+        <rect x="268" y="170" width="212" height="54" rx="9" fill="#fff" stroke="#0e7c86" stroke-width="1.8"/>
+        <text x="374" y="193" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f2742">ProductsPage</text>
+        <text x="374" y="211" text-anchor="middle" font-size="10" fill="#5a7086">sort_by(), add_products()</text>
+
+        <rect x="500" y="170" width="224" height="54" rx="9" fill="#fff" stroke="#0e7c86" stroke-width="1.8"/>
+        <text x="612" y="193" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f2742">ProductDetailPage</text>
+        <text x="612" y="211" text-anchor="middle" font-size="10" fill="#5a7086">get_title_and_price(), back()</text>
+
+        <rect x="744" y="170" width="208" height="54" rx="9" fill="#fff" stroke="#0e7c86" stroke-width="1.8"/>
+        <text x="848" y="193" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f2742">DrawingPage</text>
+        <text x="848" y="211" text-anchor="middle" font-size="10" fill="#5a7086">ActionBuilder, save_alert()</text>
+
+        <rect x="972" y="170" width="188" height="54" rx="9" fill="#fff" stroke="#0e7c86" stroke-width="1.8"/>
+        <text x="1066" y="193" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f2742">CartPage</text>
+        <text x="1066" y="211" text-anchor="middle" font-size="10" fill="#5a7086">get_items(), remove()</text>
+
+        <!-- Layer 3: BasePage, Elements, Locators -->
+        <rect x="20" y="268" width="1160" height="108" rx="14" fill="#fff9ee" stroke="#e7c98a"/>
+        <text x="40" y="292" font-size="11.5" font-weight="700" fill="#b87910" letter-spacing="1.2">TẦNG 3 · LÕI DÙNG CHUNG (BASEPAGE · ELEMENTS 6.3 · LOCATORS 6.4)</text>
+
+        <rect x="40" y="306" width="380" height="54" rx="9" fill="#fff" stroke="#d9a84e" stroke-width="1.8"/>
+        <text x="230" y="329" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f2742">pages/base_page.py (BasePage)</text>
+        <text x="230" y="347" text-anchor="middle" font-size="10" fill="#5a7086">wait_visible, click, scroll_down, go_back, set_orientation</text>
+
+        <rect x="440" y="306" width="340" height="54" rx="9" fill="#fff" stroke="#d9a84e" stroke-width="1.8"/>
+        <text x="610" y="329" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f2742">elements.py (BasePageElement · 6.3)</text>
+        <text x="610" y="347" text-anchor="middle" font-size="10" fill="#5a7086">Descriptor __set__ / __get__ cho ô nhập liệu</text>
+
+        <rect x="800" y="306" width="360" height="54" rx="9" fill="#fff" stroke="#d9a84e" stroke-width="1.8"/>
+        <text x="980" y="329" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f2742">locators.py (Tất cả Locators · 6.4)</text>
+        <text x="980" y="347" text-anchor="middle" font-size="10" fill="#5a7086">Đổi ID giao diện → chỉ sửa duy nhất 1 dòng tại đây</text>
+
+        <!-- Arrows -->
+        <line x1="380" y1="92" x2="380" y2="130" stroke="#0e7c86" stroke-width="2.5" marker-end="url(#arr)"/>
+        <line x1="955" y1="92" x2="955" y2="130" stroke="#0e7c86" stroke-width="2.5" marker-end="url(#arr)"/>
+        <line x1="230" y1="240" x2="230" y2="266" stroke="#0e7c86" stroke-width="2.5" marker-end="url(#arr)"/>
+        <line x1="610" y1="240" x2="610" y2="266" stroke="#0e7c86" stroke-width="2.5" marker-end="url(#arr)"/>
+        <line x1="980" y1="240" x2="980" y2="266" stroke="#0e7c86" stroke-width="2.5" marker-end="url(#arr)"/>
+      </svg>
+    </div>
+    <div class="callout">
+      <b>Trả lời nhanh câu hỏi hỏi đáp:</b> Nếu Swag Labs đổi accessibility id <code>test-Username</code> hay <code>test-Cart</code>, nhóm chỉ cần sửa <b>đúng 1 dòng</b> trong <code>tuan-11/locators.py</code> — toàn bộ 6 lớp Page và 14 bài test tự động hoạt động tiếp.
+    </div>
+  </div>
+  <div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Vòng 2</span><span class="pnum">03 / 10</span></div>
+</section>
+
+<!-- SLIDE 4: BEFORE VS AFTER REFACTOR -->
+<section class="slide">
+  <div class="top">
+    <div class="kicker">03 · Lợi ích thực tế sau khi Refactor</div>
+    <h2>Trước vs. Sau khi áp dụng Page Object &amp; pytest Fixtures</h2>
+    <div class="rule"></div>
+  </div>
+  <div class="content vcenter">
+    <div class="grid2">
+      <div class="card warn">
+        <div class="tag">Trước POM (Tuần 5 → Tuần 10)</div>
+        <h3>Lặp code &amp; tốn thời gian khởi tạo</h3>
+        <ul>
+          <li>Mỗi file tuần tự định nghĩa lại <code>tao_driver()</code>, <code>dang_nhap_vao_products()</code>, <code>dang_xuat()</code> và lặp lại các chuỗi <code>test-Username</code>, <code>test-Cart</code>.</li>
+          <li>Mỗi bài test mở/đóng một phiên Appium mới tốn ~15–20 giây khởi tạo driver lặp lại.</li>
+          <li>Bài kiểm thử bị lẫn giữa chi tiết <code>WebDriverWait</code>/XPath với mục tiêu nghiệp vụ.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="tag">Sau POM (Tuần 11 · tuan-11/)</div>
+        <h3>Gọn, dễ đọc và dễ bảo trì</h3>
+        <ul>
+          <li><b>1 nơi chứa locator:</b> <code>locators.py</code>; <b>1 lớp lõi:</b> <code>BasePage</code> dùng chung toàn bộ <code>WebDriverWait</code> và thao tác cuộn/xoay.</li>
+          <li><b>Descriptor (6.3):</b> gán <code>login_page.username = "standard_user"</code> tự chờ hiển thị và <code>clear()</code> trước khi nhập.</li>
+          <li><b>Fixture 2 tầng:</b> <code>driver</code> (<code>session</code>) giữ 1 phiên Appium, <code>app_sach</code> (<code>function</code>) reset sạch tiến trình Swag Labs + hướng <code>PORTRAIT</code> trước mỗi ca.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="codepanel" style="margin-top:.18in;">
+      <pre><span class="cm"># Bài kiểm thử đọc như kịch bản nghiệp vụ (tuan-11/tests/test_pom_swaglabs.py)</span>
+<span class="kw">def</span> test_pom_11_gio_hang_them_hai_xoa_mot_va_tiep_tuc(products_page):
+    ten_sp = products_page.get_visible_titles()[:2]
+    products_page.add_first_available_products(2)
+    products_page.open_cart()
+    cart = CartPage(products_page.driver).wait_loaded()
+    <span class="kw">assert</span> len(cart.get_items()) == 2
+    cart.remove_first_item()
+    <span class="kw">assert</span> cart.get_cart_badge() == <span class="st">"1"</span> <span class="kw">and</span> cart.get_items()[0][<span class="st">"ten"</span>] == ten_sp[1]</pre>
+    </div>
+  </div>
+  <div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Vòng 2</span><span class="pnum">04 / 10</span></div>
+</section>
+
+<!-- SLIDE 5: DEMO T6 & T7 -->
+<section class="slide">
+  <div class="top">
+    <div class="kicker">04 · Demo Chức năng 1 &amp; 2 (Tuần 6 – Tuần 7)</div>
+    <h2>Sắp xếp sản phẩm &amp; Chi tiết sản phẩm (Cuộn + Back)</h2>
+    <div class="rule"></div>
+  </div>
+  <div class="content vcenter">
+    <div class="grid2" style="grid-template-columns: 1.05fr .95fr; align-items:center;">
+      <div class="shots2">
+        <div class="shot">
+          <img src="../tuan-06/anh/01_sap_xep_gia_thap_den_cao.png" alt="Sắp xếp giá thấp đến cao">
+          <div class="cap">T6 · Price low→high<br><b>Sauce Labs Onesie ($7.99)</b></div>
+        </div>
+        <div class="shot">
+          <img src="../tuan-07/anh/02_chi_tiet_cuon_va_them_gio.png" alt="Chi tiết sản phẩm sau cuộn">
+          <div class="cap">T7 · Cuộn <code>scrollGesture</code><br><b>ADD TO CART → badge 1</b></div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:.14in;">
+        <div class="card">
+          <div class="tag">Tuần 6 · Sắp xếp sản phẩm (PRODUCTS)</div>
+          <ul>
+            <li>Kiểm chứng <code>Price (low to high)</code> ($7.99), <code>Name (Z to A)</code>, <code>Price (high to low)</code> ($49.99) bằng <code>find_elements</code>.</li>
+            <li>Tách bạch <code>implicitly_wait(0)</code> khỏi <code>WebDriverWait</code>; kiểm tra ca sai <code>"Price (invalid)"</code> ném đúng <code>TimeoutException</code>.</li>
+          </ul>
+        </div>
+        <div class="card dark">
+          <div class="tag" style="color:#0f2742;">Tuần 7 · Chi tiết sản phẩm &amp; quay lại</div>
+          <ul>
+            <li>Đối chiếu tên &amp; giá khớp màn danh sách; dùng <code>mobile: scrollGesture</code> và <code>UiScrollable</code> để cuộn tìm phần tử khuất.</li>
+            <li>Dùng <code>driver.back()</code> pop màn chi tiết → kiểm chứng thực tế phần tử nút cũ ném <code>StaleElementReferenceException</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Vòng 2</span><span class="pnum">05 / 10</span></div>
+</section>
+
+<!-- SLIDE 6: DEMO T8 & T9 -->
+<section class="slide">
+  <div class="top">
+    <div class="kicker">05 · Demo Chức năng 3 &amp; 4 (Tuần 8 – Tuần 9)</div>
+    <h2>Màn DRAWING (+ Alert) &amp; Màn Giỏ hàng YOUR CART</h2>
+    <div class="rule"></div>
+  </div>
+  <div class="content vcenter">
+    <div class="grid2" style="grid-template-columns: 1.05fr .95fr; align-items:center;">
+      <div class="shots2">
+        <div class="shot">
+          <img src="../tuan-08/anh/04_hop_thoai_luu_thanh_cong.png" alt="Hộp thoại lưu bản vẽ">
+          <div class="cap">T8 · <code>switch_to.alert</code><br><b>Drawing saved successfully</b></div>
+        </div>
+        <div class="shot">
+          <img src="../tuan-09/anh/01_your_cart_2_san_pham.png" alt="Màn YOUR CART 2 sản phẩm">
+          <div class="cap">T9 · <code>YOUR CART</code><br><b>2 món · badge 2 · XPath</b></div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:.14in;">
+        <div class="card">
+          <div class="tag">Tuần 8 · Màn DRAWING &amp; hộp thoại quyền</div>
+          <ul>
+            <li>Vẽ nét trên <code>WebView</code> bằng cả W3C <code>ActionBuilder + PointerInput (touch)</code> lẫn <code>mobile: dragGesture</code>.</li>
+            <li>Chụp phần tử <code>canvas.screenshot()</code> đối chiếu byte PNG trước/sau vẽ &amp; sau <code>CLEAR</code>; xử lý 2 lớp hộp thoại bằng <code>switch_to.alert</code> và kiểm tra ca khung trống (<code>NoAlertPresentException</code>).</li>
+          </ul>
+        </div>
+        <div class="card warn">
+          <div class="tag">Tuần 9 · Giỏ hàng YOUR CART</div>
+          <ul>
+            <li>Dùng <code>find_elements(test-Item)</code> + XPath tương đối kiểm tra tên, giá, <code>QTY</code>; xóa 1 món kiểm tra badge giảm <code>2 → 1</code> và bấm <code>CONTINUE SHOPPING</code>.</li>
+            <li>Ca biên giỏ trống xác nhận <code>len(items) == 0</code>, không có nút <code>REMOVE</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Vòng 2</span><span class="pnum">06 / 10</span></div>
+</section>
+
+<!-- SLIDE 7: DEMO T10 ORIENTATION -->
+<section class="slide">
+  <div class="top">
+    <div class="kicker">06 · Demo Chức năng 5 (Tuần 10)</div>
+    <h2>Xoay màn hình Portrait / Landscape &amp; Phát hiện thực tế</h2>
+    <div class="rule"></div>
+  </div>
+  <div class="content vcenter">
+    <div class="grid2" style="grid-template-columns: 1.08fr .92fr; align-items:center;">
+      <div style="display:flex; flex-direction:column; gap:.16in; align-items:center;">
+        <div class="shot wide">
+          <img src="../tuan-10/anh/02_products_landscape.png" alt="Màn PRODUCTS chế độ ngang">
+          <div class="cap"><code>PRODUCTS</code> chế độ <b>LANDSCAPE (2400×1080)</b> · <code>save_screenshot()</code></div>
+        </div>
+        <div class="shot wide">
+          <img src="../tuan-10/anh/03_chi_tiet_landscape.png" alt="Chi tiết sản phẩm chế độ ngang">
+          <div class="cap">Chi tiết sản phẩm trên màn ngang · kiểm tra <code>size</code> &amp; <code>location</code></div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:.14in;">
+        <div class="card">
+          <div class="tag">Kiểm thử hình học &amp; ảnh màn hình</div>
+          <ul>
+            <li>Chuyển <code>driver.orientation</code> giữa <code>PORTRAIT</code> (<code>1080×2400</code>) và <code>LANDSCAPE</code> (<code>2400×1080</code>).</li>
+            <li>Đối chiếu <code>get_window_size()</code>, <code>element.size</code>, <code>element.location</code> và chụp ảnh <code>save_screenshot()</code>.</li>
+          </ul>
+        </div>
+        <div class="card red">
+          <div class="tag">Hai phát hiện thực tế trên Swag Labs</div>
+          <ul>
+            <li><b>Khóa xoay trong manifest:</b> <code>MainActivity</code> đặt <code>SCREEN_ORIENTATION_PORTRAIT</code> → ở cấu hình mặc định Android, xoay ngang ném <code>InvalidElementStateException</code>.</li>
+            <li><b>Mất trạng thái khi ép xoay:</b> Bật <code>wm set-ignore-orientation-request true</code> khiến Android tạo lại Activity về màn Login và hiển thị letterbox ngang; cần <code>hide_keyboard()</code> + <code>UiScrollable</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Vòng 2</span><span class="pnum">07 / 10</span></div>
+</section>
+
+<!-- SLIDE 8: REPORT HTML & 3 CONSECUTIVE RUNS -->
+<section class="slide">
+  <div class="top">
+    <div class="kicker">07 · Báo cáo HTML &amp; Kiểm chứng ổn định 3 lần liên tiếp</div>
+    <h2>Toàn bộ 14 ca Page Object: 42 / 42 lượt chạy PASSED (100%)</h2>
+    <div class="rule"></div>
+  </div>
+  <div class="content vcenter">
+    <div class="grid2" style="grid-template-columns: 1.38fr .62fr; align-items:start;">
+      <div>
+        <img class="reportimg" src="anh/01_report_html_14_passed.png" alt="Báo cáo pytest-html 14/14 PASSED">
+        <div style="text-align:center; margin-top:.08in; font-size:8.6pt; color:#5a6b7b;">
+          Ảnh chụp thật báo cáo <code>tuan-11/report.html</code> (<code>--self-contained-html</code>)
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:.14in;">
+        <div class="card">
+          <div class="tag">Nhật ký 3 lần chạy liên tiếp</div>
+          <table>
+            <thead><tr><th>Lần</th><th>Kết quả</th><th>Thời gian</th></tr></thead>
+            <tbody>
+              <tr><td>Lần 1</td><td><span class="pass">14/14</span></td><td>200.20s</td></tr>
+              <tr><td>Lần 2</td><td><span class="pass">14/14</span></td><td>202.87s</td></tr>
+              <tr><td>Lần 3</td><td><span class="pass">14/14</span></td><td>197.74s</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="codepanel">
+          <pre><span class="cm"># Lệnh demo 1 dòng xuất báo cáo</span>
+pytest tuan-11/tests \
+  --html=tuan-11/report.html \
+  --self-contained-html -v</pre>
+        </div>
+        <div class="callout" style="margin-top:0;">
+          <b>Độ ổn định:</b> 0 ca fail, 0 ca flaky trong cả 3 lượt chạy liên tiếp trên <code>Pixel_7</code>.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Vòng 2</span><span class="pnum">08 / 10</span></div>
+</section>
+
+<!-- SLIDE 9: CHALLENGES & AI -->
+<section class="slide">
+  <div class="top">
+    <div class="kicker">08 · Khó khăn thực tế, cách xử lý &amp; sử dụng AI</div>
+    <h2>Những vấn đề thật đã gặp và cách nhóm A1 giải quyết</h2>
+    <div class="rule"></div>
+  </div>
+  <div class="content vcenter">
+    <div class="grid2">
+      <div class="card red">
+        <div class="tag">Lỗi môi trường &amp; thiết bị</div>
+        <ul>
+          <li><b>Appium chọn nhầm thiết bị offline:</b> Khi máy có nhiều emulator trong <code>adb devices</code>, thiếu <code>options.udid</code> gây lỗi <code>device offline</code> → <b>Khóa cứng <code>options.udid = "emulator-5554"</code></b>.</li>
+          <li><b>Emulator tự thoát với GPU host:</b> Khi chạy bộ test dài → chuyển sang <code>-gpu swiftshader_indirect</code>.</li>
+          <li><b>Lỗi quyền <code>pm clear</code> trên Android mới:</b> Dùng <code>no_reset = True</code> + <code>terminate_app/activate_app</code>.</li>
+        </ul>
+      </div>
+      <div class="card warn">
+        <div class="tag">Lỗi cây giao diện &amp; đồng bộ</div>
+        <ul>
+          <li><b><code>test-Error message</code> rỗng text:</b> Là <code>ViewGroup</code>, phải đọc <code>TextView</code> con bên trong.</li>
+          <li><b><code>AppiumBy.ID</code> trên WebView:</b> UiAutomator2 ghép prefix package → đổi sang <code>CLASS_NAME</code>.</li>
+          <li><b><code>StaleElement</code> trên React Navigation:</b> Chỉ phát sinh khi pop màn hình bằng <code>driver.back()</code>, không phát sinh khi push màn mới.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout">
+      <b>Cách nhóm dùng AI có kiểm chứng:</b> Dùng AI tra cú pháp W3C Actions (<code>ActionBuilder</code>/<code>PointerInput</code>), mẫu Descriptor <code>6.3</code> và bố cục POM; nhưng <b>luôn chạy thật và đọc XML cây UI trên emulator</b> — chính nhờ kiểm chứng thật nhóm đã sửa 4 gợi ý chưa khớp của AI (<code>ViewGroup</code>, <code>StaleElement</code>, số phần tử <code>test-Price</code> trong viewport 2 cột, và cơ chế khóa xoay của Swag Labs).
+    </div>
+  </div>
+  <div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Vòng 2</span><span class="pnum">09 / 10</span></div>
+</section>
+
+<!-- SLIDE 10: SUMMARY & Q&A -->
+<section class="slide darkslide closing">
+  <div class="inner">
+    <div class="kicker" style="color:#7ee0e7;">09 · Tổng kết &amp; Hỏi đáp</div>
+    <h2>3 điều học được · 1 điều còn khó · 1 hướng mở rộng</h2>
+    <div class="lead">Nhìn lại 8 tuần thực hành kiểm thử tự động của Nhóm A1 trên Swag Labs Android.</div>
+
+    <div class="takeaways">
+      <div class="takeaway">
+        <div class="n">01 · KIẾN TRÚC</div>
+        <h3>Hiểu rõ từng tầng Appium</h3>
+        <p>Phân biệt nhanh lỗi server, ADB/<code>udid</code>, máy ảo với lỗi locator hay chờ chưa đúng điều kiện.</p>
+      </div>
+      <div class="takeaway">
+        <div class="n">02 · ĐỘ ỔN ĐỊNH</div>
+        <h3>Wait đúng &amp; dọn sạch</h3>
+        <p>Tuyệt đối không <code>time.sleep()</code>; kiểm thử cả ca sai/ngoại lệ và reset tiến trình sạch trước mỗi test.</p>
+      </div>
+      <div class="takeaway">
+        <div class="n">03 · BẢO TRÌ</div>
+        <h3>Page Object + Fixtures</h3>
+        <p>Tách <code>locators.py</code>, <code>BasePage</code>, <code>elements.py</code> và <code>conftest.py</code> giúp bộ test sạch, nhanh, 42/42 PASSED.</p>
+      </div>
+    </div>
+
+    <div class="nextrow">
+      <div class="nextbox amber">
+        <div class="tag">Điều còn khó</div>
+        <p>Giữ emulator Android ổn định trên máy cấu hình vừa và xử lý khác biệt hành vi giữa các bản Android API 33/34/35.</p>
+      </div>
+      <div class="nextbox">
+        <div class="tag">Muốn tìm hiểu thêm (CI/CD)</div>
+        <p>Tích hợp <b>GitHub Actions</b> (<code>android-emulator-runner</code>) để tự chạy bộ POM &amp; xuất báo cáo HTML mỗi lần <code>git push</code>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="qmark">?</div>
+  <div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Cảm ơn thầy và các bạn!</span><span class="pnum">10 / 10</span></div>
+</section>
+
+</body>
+</html>
