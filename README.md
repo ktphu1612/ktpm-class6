@@ -7,9 +7,9 @@ dùng **Appium + UiAutomator2**, viết bằng **Python + pytest**.
 
 | Tuần | Nội dung | Trạng thái |
 |---|---|---|
-| 4 | Cài môi trường và chạy smoke test đầu tiên | Hoàn thành |
+| 4 | Cài môi trường và chạy smoke test đầu tiên (đủ 4 thành viên) | Hoàn thành |
 | 5 | 3 test case cho chức năng Đăng nhập | Hoàn thành, 3/3 PASSED |
-| 6 | Slide trình bày vòng 1: kiểm thử tự động là gì, kiến trúc Appium và demo Đăng nhập | Hoàn thành bộ slide + ghi chú |
+| 6 | Chuyên đề Waits / Locators / Exceptions (`5.1`, `5.2`, `7.5`, `7.1`), Chức năng 1: Sắp xếp sản phẩm & Slide vòng 1 | Hoàn thành, 4/4 PASSED |
 
 ## 1. Thông tin ứng dụng
 
@@ -40,8 +40,13 @@ dùng **Appium + UiAutomator2**, viết bằng **Python + pytest**.
 │  ├─ notes.md               # ghi chú tuần 5 (mỗi thành viên tự viết)
 │  └─ anh/                   # ảnh kết quả chạy 3 test case
 ├─ tuan-06/
-│  ├─ slides.pptx             # slide trình bày vòng 1 (8 trang)
-│  └─ notes.md               # ghi chú tuần 6: phần đọc, góp ý, việc cải thiện
+│  ├─ test_sort_products.py  # 4 test case Sắp xếp sản phẩm (5.1, 5.2, 7.5, 7.1)
+│  ├─ testcases.md           # mô tả 4 test case Sắp xếp bằng lời
+│  ├─ anh/                   # ảnh màn hình sắp xếp & kết quả pytest 4/4 PASSED
+│  ├─ slides.pdf             # slide trình bày tuần 6 (8 trang, bản nộp chính)
+│  ├─ slides.pptx            # bản trình chiếu PowerPoint (8 trang)
+│  ├─ slides.html            # bản nguồn HTML để chỉnh sửa slide
+│  └─ notes.md               # ghi chú tuần 6: chuyên đề, góp ý, kế hoạch cải thiện
 └─ README.md
 ```
 
@@ -131,10 +136,11 @@ Ví dụ:
 emulator-5554    device
 ```
 
-Mở hai file sau và sửa `DEVICE_NAME` cho đúng với máy của bạn:
+Mở các file sau và sửa `DEVICE_NAME` cho đúng với máy của bạn:
 
 - `tuan-04/test_smoke.py`
 - `tuan-05/test_login.py`
+- `tuan-06/test_sort_products.py`
 
 ```python
 APPIUM_SERVER = "http://127.0.0.1:4723"
@@ -206,13 +212,30 @@ Chi tiết 3 test case nằm trong `tuan-05/testcases.md`.
 > Khi chạy trực tiếp bằng Python, nếu bài đầu lỗi thì các bài sau sẽ không chạy
 > và không có bảng tổng kết 3 bài.
 
-### 5.4. Chạy toàn bộ bài kiểm thử
+### 5.4. Chạy 4 test case Sắp xếp sản phẩm tuần 6
+
+```powershell
+pytest tuan-06/test_sort_products.py -v
+```
+
+Kết quả mong đợi:
+
+```text
+tuan-06/test_sort_products.py::test_sap_xep_gia_thap_den_cao PASSED
+tuan-06/test_sort_products.py::test_sap_xep_ten_z_den_a PASSED
+tuan-06/test_sort_products.py::test_sap_xep_gia_cao_den_thap_voi_implicit_wait PASSED
+tuan-06/test_sort_products.py::test_tieu_chi_sap_xep_khong_ton_tai_nem_timeout_va_huy PASSED
+
+4 passed
+```
+
+### 5.5. Chạy toàn bộ bài kiểm thử
 
 ```powershell
 pytest -v
 ```
 
-Lệnh này chạy cả smoke test tuần 4 và 3 test case tuần 5.
+Lệnh này chạy toàn bộ 8 bài kiểm thử: 1 smoke test tuần 4, 3 test case Đăng nhập tuần 5 và 4 test case Sắp xếp sản phẩm tuần 6.
 
 ## 6. Nội dung kiểm thử tuần 5
 
@@ -227,24 +250,37 @@ Lệnh này chạy cả smoke test tuần 4 và 3 test case tuần 5.
 - `01_dang_nhap_dung_vao_manh_PRODUCTS.png`
 - `02_tai_khoan_bi_khoa.png`
 - `03_bo_trong_mat_khau.png`
+- `04_ket_qua_pytest_3_passed.png`
 
 Kết quả đã kiểm chứng: **3/3 PASSED** trên emulator Android.
 
-## 7. Nội dung tuần 6 – Trình bày vòng 1
+## 7. Nội dung tuần 6 – Chuyên đề tài liệu & Chức năng 1: Sắp xếp sản phẩm
 
-Bộ slide trình bày vòng 1 (tối đa 8 trang) nằm trong `tuan-06/`:
+Theo phân công tuần 6 cho **Nhóm A1** (`Phan_cong_GitHub_T6-T11_v3.xlsx`), nội dung gồm chuyên đề tài liệu `selenium-python` (**5.1 Explicit Waits**, **5.2 Implicit Waits**, **7.5 Locate elements By**, **7.1 Exceptions**), kiến trúc Appium và 4 test case cho màn hình `PRODUCTS`:
 
-- `slides.pdf` – bản nộp chính: kiểm thử tự động là gì, các cách tiếp cận, sơ đồ kiến trúc Appium do nhóm tự vẽ, giải phẫu một lệnh, demo 3 test case Đăng nhập và bài học.
+| ID | Test case | Tiêu chí / Dữ liệu | Kết quả mong đợi | Hàm kiểm thử |
+|---|---|---|---|---|
+| TC-SORT-01 | Giá thấp đến cao | `Price (low to high)` | Đầu tiên là `Sauce Labs Onesie` (`$7.99`), giá tăng dần | `test_sap_xep_gia_thap_den_cao` |
+| TC-SORT-02 | Tên Z đến A | `Name (Z to A)` | Đầu tiên là `Test.allTheThings() T-Shirt (Red)`, tên giảm dần | `test_sap_xep_ten_z_den_a` |
+| TC-SORT-03 | Giá cao đến thấp (`implicitly_wait`) | `Price (high to low)` | Đầu tiên là `Sauce Labs Fleece Jacket` (`$49.99`), reset `implicitly_wait(0)` | `test_sap_xep_gia_cao_den_thap_voi_implicit_wait` |
+| TC-SORT-04 | Tiêu chí sai & hủy (`TimeoutException`) | `Price (invalid)` → `Cancel` | Ném `TimeoutException`, bấm `Cancel` giữ nguyên thứ tự | `test_tieu_chi_sap_xep_khong_ton_tai_nem_timeout_va_huy` |
+
+Kết quả đã kiểm chứng: **4/4 PASSED** (66.07s) trên emulator `Pixel_7`. Ảnh minh chứng nằm trong `tuan-06/anh/`.
+
+Bộ slide trình bày tuần 6 (8 trang) nằm trong `tuan-06/`:
+
+- `slides.pdf` – bản nộp chính: kiến trúc Appium tự vẽ, chuyên đề `5.1`, `5.2`, `7.5`, `7.1`, demo 4 test case Sắp xếp sản phẩm và ảnh chạy thật.
+- `slides.pptx` – bản PowerPoint tương ứng để trình chiếu.
 - `slides.html` – bản nguồn để chỉnh sửa nội dung.
-- `notes.md` – ghi chú tuần 6: trả lời câu hỏi phần đọc, góp ý nhận được và việc nhóm sẽ cải thiện.
+- `notes.md` – ghi chú tuần 6: trả lời câu hỏi phần đọc, góp ý nhận được và điều nhóm cải thiện.
 
-Sau khi sửa `slides.html`, xuất lại PDF bằng Chrome:
+Sau khi sửa `slides.html`, xuất lại PDF bằng Edge hoặc Chrome:
 
 ```powershell
-& "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf="$PWD\tuan-06\slides.pdf" "file:///$($PWD.Path.Replace('\','/'))/tuan-06/slides.html"
+& "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --disable-gpu --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf="$PWD\tuan-06\slides.pdf" "file:///$($PWD.Path.Replace('\','/'))/tuan-06/slides.html"
 ```
 
-Hoặc mở `slides.html` bằng Chrome rồi **Ctrl+P → Save as PDF** (khổ ngang, tắt header/footer).
+Hoặc mở `slides.html` bằng trình duyệt rồi **Ctrl+P → Save as PDF** (khổ ngang, tắt header/footer).
 
 ## 8. Lỗi thường gặp
 
@@ -264,6 +300,6 @@ Hoặc mở `slides.html` bằng Chrome rồi **Ctrl+P → Save as PDF** (khổ 
 
 - Ghi chú tuần 4: `tuan-04/notes.md`
 - Ghi chú tuần 5: `tuan-05/notes.md`
-- Ghi chú tuần 6: `tuan-06/notes.md`; slide: `tuan-06/slides.pdf`
-- Tuần 7: chức năng 2 của nhóm A1 – sắp xếp sản phẩm (nộp trong `tuan-07/`).
+- Ghi chú tuần 6: `tuan-06/notes.md`; slide: `tuan-06/slides.pdf` (`slides.pptx`, `slides.html`)
+- Tuần 7: chức năng 2 của nhóm A1 – **Chi tiết sản phẩm & quay lại** (nộp trong `tuan-07/` trên nhánh `week-07`).
 - Khi gặp lỗi, ghi lại lỗi và cách sửa để đưa vào phần ghi chú tuần.
