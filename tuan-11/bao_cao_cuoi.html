@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Báo cáo cuối kỳ – Kiểm thử Tự động Appium trên Swag Labs (Nhóm A1)</title>
+<style>
+  @page { size: A4 portrait; margin: 16mm 16mm 17mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 9.8pt;
+    line-height: 1.48;
+    color: #1a2d42;
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page { page-break-after: always; break-after: page; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+
+  /* Cover header block */
+  .hero {
+    background: linear-gradient(135deg, #0b1f35 0%, #0e4c60 65%, #0e7c86 100%);
+    color: #fff;
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+  }
+  .hero .badge {
+    display: inline-block; font-size: 8pt; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; color: #9deef3; border: 1px solid rgba(157,238,243,.5);
+    padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .hero h1 { margin: 0 0 6px; font-size: 20pt; line-height: 1.18; letter-spacing: -.01em; }
+  .hero .sub { margin: 0; font-size: 10.2pt; color: #d5e5f0; }
+
+  .meta-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 16px;
+    background: #f5f9fc; border: 1px solid #d9e5ef; border-radius: 10px;
+    padding: 12px 15px; margin-bottom: 14px; font-size: 9.3pt;
+  }
+  .meta-grid b { color: #0f2742; }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  .kpi {
+    background: #f6f9fc; border: 1px solid #d9e5ef; border-top: 3px solid #0e7c86;
+    border-radius: 8px; padding: 10px; text-align: center;
+  }
+  .kpi.amber { border-top-color: #f2a93b; }
+  .kpi .n { font-size: 16pt; font-weight: 800; color: #0f2742; line-height: 1.1; }
+  .kpi .l { font-size: 8pt; color: #5b7085; margin-top: 3px; }
+
+  h2 {
+    font-size: 13pt; color: #0f2742; margin: 14px 0 8px;
+    padding-bottom: 4px; border-bottom: 2px solid #0e7c86;
+  }
+  h3 { font-size: 10.6pt; color: #0e7c86; margin: 10px 0 5px; }
+  p { margin: 0 0 7px; text-align: justify; }
+  ul { margin: 4px 0 8px; padding-left: 18px; }
+  li { margin-bottom: 3.5px; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.5pt; background: #eef3f7; color: #0b5b63;
+    padding: 1px 4px; border-radius: 3px;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 10px; font-size: 8.8pt; }
+  thead th {
+    background: #0f2742; color: #fff; text-align: left; padding: 6px 8px;
+    font-size: 8pt; text-transform: uppercase; letter-spacing: .03em;
+  }
+  tbody td { padding: 5.5px 8px; border-bottom: 1px solid #e1e9f0; vertical-align: top; }
+  tbody tr:nth-child(even) td { background: #f8fbfd; }
+  .pass {
+    display: inline-block; background: #e7f6ee; color: #167a4a; font-weight: 700;
+    font-size: 7.8pt; padding: 1px 7px; border-radius: 999px;
+  }
+
+  .callout {
+    background: #eef8f8; border: 1px solid #b9dfe2; border-left: 4px solid #0e7c86;
+    border-radius: 7px; padding: 9px 12px; margin: 8px 0; font-size: 9.2pt;
+  }
+  .callout.amber { background: #fff9ec; border-color: #eed49b; border-left-color: #f2a93b; }
+
+  .svgbox {
+    background: #f8fbfd; border: 1px solid #d9e5ef; border-radius: 9px;
+    padding: 8px 10px; margin: 8px 0 10px;
+  }
+  .svgbox svg { width: 100%; height: auto; display: block; }
+  .svgbox text { font-family: "Segoe UI", Arial, sans-serif; }
+
+  .report-shot {
+    width: 90%; border: 1.5px solid #cbd9e6; border-radius: 8px;
+    margin: 4px auto 3px; display: block;
+  }
+  .gallery {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 5px 0;
+  }
+  .gallery figure { margin: 0; text-align: center; }
+  .gallery img {
+    width: 100%; height: 150px; object-fit: contain; background: #f4f8fb;
+    border: 1px solid #d5e2ed; border-radius: 6px; padding: 3px;
+  }
+  .gallery figcaption { font-size: 7.8pt; color: #5b7085; margin-top: 2px; }
+  .cap { text-align: center; font-size: 8.1pt; color: #5b7085; margin-bottom: 6px; }
+
+  pre {
+    background: #0d2238; color: #d8e7f3; border-radius: 7px; padding: 9px 12px;
+    font-family: Consolas, monospace; font-size: 8.2pt; line-height: 1.45; overflow: hidden;
+    margin: 6px 0 9px;
+  }
+  .pfoot {
+    margin-top: 10px; padding-top: 5px; border-top: 1px solid #e2e8ef;
+    display: flex; justify-content: space-between; font-size: 8pt; color: #7b8a9a;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== TRANG 1 ==================== -->
+<div class="page">
+  <div class="hero">
+    <div class="badge">Báo cáo cuối học phần · Kiểm thử Phần mềm (KTPM Class 6)</div>
+    <h1>KIỂM THỬ TỰ ĐỘNG ỨNG DỤNG ANDROID SWAG LABS</h1>
+    <p class="sub">Ứng dụng Appium 2, UiAutomator2, Python, pytest và kiến trúc Page Object Model (Tuần 4 – Tuần 11)</p>
+  </div>
+
+  <div class="meta-grid">
+    <div><b>Nhóm thực hiện:</b> Nhóm App 1 (Team A1)</div>
+    <div><b>Kho mã GitHub:</b> <code>github.com/ktphu1612/ktpm-class6</code></div>
+    <div><b>Thành viên:</b> A48546 (Trưởng nhóm), A48942, A48268 (Đinh Văn Thanh), A49047 (Lê Văn Việt)</div>
+    <div><b>Đối tượng kiểm thử:</b> Ứng dụng Android Swag Labs (<code>com.swaglabsmobileapp</code> v2.7.1)</div>
+    <div><b>Công cụ chính:</b> Appium 2 / 3.8, UiAutomator2, Python 3.12, pytest 9.2, pytest-html 4.2</div>
+    <div><b>Môi trường kiểm chứng:</b> Android Emulator <code>Pixel_7</code> (API 34, <code>emulator-5554</code>)</div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="n">8 tuần</div><div class="l">Tiến độ liên tục T4 → T11</div></div>
+    <div class="kpi"><div class="n">6 cụm</div><div class="l">Đăng nhập + 5 chức năng</div></div>
+    <div class="kpi amber"><div class="n">35 bài</div><div class="l">Tổng test case trong repo</div></div>
+    <div class="kpi"><div class="n">42 / 42</div><div class="l">POM chạy ổn định 3 lần (100%)</div></div>
+  </div>
+
+  <h2>1. Tóm tắt điều hành &amp; Mục tiêu học phần</h2>
+  <p>Trong giai đoạn từ Tuần 4 đến Tuần 11, Nhóm App 1 (Team A1) đã xây dựng hoàn chỉnh bộ kiểm thử tự động giao diện (UI Automation) cho ứng dụng di động Android <b>Swag Labs</b> theo chuẩn W3C WebDriver thông qua <b>Appium + UiAutomator2</b> và ngôn ngữ <b>Python + pytest</b>. Quy trình làm việc tuân thủ chuẩn phân nhánh Git theo từng tuần (<code>week-04</code> → <code>week-11</code>), viết đặc tả test case bằng lời (<code>testcases.md</code>) trước khi cài đặt kịch bản tự động, kiểm chứng thực tế trên máy ảo Android và lưu đầy đủ ảnh chụp minh chứng cùng nhật ký chạy.</p>
+  <p>Đến Tuần 11, toàn bộ 6 cụm chức năng (Đăng nhập, Sắp xếp sản phẩm, Chi tiết sản phẩm &amp; quay lại, Màn hình vẽ <code>DRAWING</code> &amp; hộp thoại quyền, Màn giỏ hàng <code>YOUR CART</code>, Xoay màn hình dọc/ngang) đã được tái cấu trúc gọn gàng theo kiến trúc <b>Page Object Model (POM)</b> chuẩn mục <code>6.1</code>–<code>6.4</code> của tài liệu <code>selenium-python</code>, chạy ổn định 3 lần liên tiếp đạt <b>42/42 lượt PASSED (100%)</b> và xuất báo cáo HTML tự chứa (<code>tuan-11/report.html</code>).</p>
+
+  <h2>2. Cấu trúc nội dung báo cáo</h2>
+  <table>
+    <thead><tr><th style="width:.7in;">Mục</th><th>Nội dung chính</th><th style="width:.7in;">Trang</th></tr></thead>
+    <tbody>
+      <tr><td>Mục 1–2</td><td>Thông tin nhóm, tóm tắt điều hành và tổng quan kết quả đạt được</td><td>Trang 1</td></tr>
+      <tr><td>Mục 3</td><td>Tổng quan kiểm thử tự động, bộ công cụ và sơ đồ kiến trúc Appium – UiAutomator2</td><td>Trang 2</td></tr>
+      <tr><td>Mục 4</td><td>Chi tiết các chức năng đã kiểm thử từ Tuần 4 đến Tuần 10 &amp; ánh xạ tài liệu <code>selenium-python</code></td><td>Trang 3–4</td></tr>
+      <tr><td>Mục 5</td><td>Tổ chức mã nguồn theo kiến trúc Page Object Model &amp; <code>pytest fixture</code> (Tuần 11)</td><td>Trang 4</td></tr>
+      <tr><td>Mục 6</td><td>Kết quả thực nghiệm: ảnh báo cáo HTML, nhật ký chạy ổn định 3 lần &amp; ảnh minh chứng thật</td><td>Trang 5</td></tr>
+      <tr><td>Mục 7–8</td><td>Các lỗi thực tế đã gỡ, bài học rút ra, đánh giá việc dùng AI và hướng mở rộng CI/CD</td><td>Trang 6</td></tr>
+    </tbody>
+  </table>
+  <div class="pfoot"><span>Nhóm A1 · KTPM Class 6</span><span>Báo cáo cuối học phần · Trang 1 / 6</span></div>
+</div>
+
+<!-- ==================== TRANG 2 ==================== -->
+<div class="page">
+  <h2>3. Tổng quan Kiểm thử tự động, Công cụ &amp; Kiến trúc Appium</h2>
+  <h3>3.1. Vì sao cần kiểm thử tự động và cách tiếp cận của nhóm</h3>
+  <p>Kiểm thử tự động sử dụng script để điều khiển ứng dụng, thực hiện các kịch bản lặp lại và so sánh kết quả thực tế với kết quả mong đợi qua các phép khẳng định (<code>assert</code>). Theo mô hình <b>Tháp kiểm thử (Test Pyramid)</b>, kiểm thử giao diện (UI/E2E) có chi phí thực thi và bảo trì cao hơn Unit/Integration test, do đó cần lựa chọn có trọng tâm vào các luồng nghiệp vụ quan trọng nhất của người dùng thay vì kiểm tra dàn trải.</p>
+  <p>So với <i>Record &amp; Playback</i> (dễ gãy khi UI đổi) và <i>Low-code</i> (khó tùy biến sâu), nhóm A1 chọn hướng <b>Script-based (Python + pytest + Appium 2)</b> nhằm kiểm soát hoàn toàn chiến lược chờ, xử lý ngoại lệ, tái sử dụng qua Page Object và dễ dàng tích hợp CI/CD.</p>
+
+  <h3>3.2. Kiến trúc Appium 2 + UiAutomator2 và đường đi một lệnh</h3>
+  <div class="svgbox">
+    <svg viewBox="0 0 920 235" role="img" aria-label="Sơ đồ kiến trúc Appium">
+      <defs>
+        <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0e7c86"/>
+        </marker>
+        <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c93a8"/>
+        </marker>
+      </defs>
+      <rect x="6" y="8" width="635" height="218" rx="12" fill="#f3f8fc" stroke="#b9cddd" stroke-dasharray="6 5"/>
+      <text x="20" y="28" font-size="10.5" font-weight="700" fill="#0e7c86">MÁY TÍNH (HOST WINDOWS / LINUX)</text>
+      <rect x="655" y="8" width="259" height="218" rx="12" fill="#fff9ee" stroke="#e5c687" stroke-dasharray="6 5"/>
+      <text x="670" y="28" font-size="10.5" font-weight="700" fill="#b87910">THIẾT BỊ ANDROID</text>
+
+      <rect x="20" y="50" width="132" height="112" rx="9" fill="#fff" stroke="#c8d9e8"/>
+      <text x="86" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#0f2742">Python Client</text>
+      <text x="86" y="96" text-anchor="middle" font-size="9.5" fill="#5b7085">pytest + POM</text>
+      <text x="86" y="112" text-anchor="middle" font-size="9.5" fill="#5b7085">Appium Client</text>
+      <text x="86" y="138" text-anchor="middle" font-size="9" fill="#0e7c86">lệnh W3C / HTTP</text>
+
+      <rect x="180" y="50" width="132" height="112" rx="9" fill="#fff" stroke="#c8d9e8"/>
+      <text x="246" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#0f2742">Appium Server</text>
+      <text x="246" y="96" text-anchor="middle" font-size="9.5" fill="#5b7085">Node.js · 4723</text>
+      <text x="246" y="112" text-anchor="middle" font-size="9.5" fill="#5b7085">REST / W3C</text>
+      <text x="246" y="138" text-anchor="middle" font-size="9" fill="#0e7c86">routing session</text>
+
+      <rect x="340" y="50" width="132" height="112" rx="9" fill="#fff" stroke="#c8d9e8"/>
+      <text x="406" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#0f2742">UiAutomator2</text>
+      <text x="406" y="96" text-anchor="middle" font-size="9.5" fill="#5b7085">Driver Android</text>
+      <text x="406" y="112" text-anchor="middle" font-size="9.5" fill="#5b7085">dịch thao tác</text>
+      <text x="406" y="138" text-anchor="middle" font-size="9" fill="#0e7c86">mobile gestures</text>
+
+      <rect x="500" y="50" width="126" height="112" rx="9" fill="#fff" stroke="#c8d9e8"/>
+      <text x="563" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#0f2742">ADB Bridge</text>
+      <text x="563" y="96" text-anchor="middle" font-size="9.5" fill="#5b7085">platform-tools</text>
+      <text x="563" y="112" text-anchor="middle" font-size="9.5" fill="#5b7085">gắn udid chuẩn</text>
+      <text x="563" y="138" text-anchor="middle" font-size="9" fill="#0e7c86">cổng 5037</text>
+
+      <rect x="674" y="50" width="222" height="122" rx="9" fill="#fff" stroke="#e2be74"/>
+      <text x="785" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#0f2742">Pixel_7 (emulator-5554)</text>
+      <rect x="694" y="88" width="182" height="32" rx="6" fill="#eef6fb" stroke="#cde0ee"/>
+      <text x="785" y="108" text-anchor="middle" font-size="9.2" fill="#325068">UiAutomator2 Server (on-device)</text>
+      <rect x="694" y="128" width="182" height="32" rx="6" fill="#fff3d9" stroke="#e7c682"/>
+      <text x="785" y="148" text-anchor="middle" font-size="9.2" fill="#825309">Swag Labs · com.swaglabsmobileapp</text>
+
+      <line x1="152" y1="106" x2="177" y2="106" stroke="#0e7c86" stroke-width="2" marker-end="url(#a1)"/>
+      <line x1="312" y1="106" x2="337" y2="106" stroke="#0e7c86" stroke-width="2" marker-end="url(#a1)"/>
+      <line x1="472" y1="106" x2="497" y2="106" stroke="#0e7c86" stroke-width="2" marker-end="url(#a1)"/>
+      <line x1="626" y1="106" x2="671" y2="106" stroke="#0e7c86" stroke-width="2" marker-end="url(#a1)"/>
+      <path d="M 785 172 L 785 204 L 86 204 L 86 165" fill="none" stroke="#7c93a8" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#a2)"/>
+      <rect x="300" y="193" width="280" height="20" rx="10" fill="#f3f8fc"/>
+      <text x="440" y="206" text-anchor="middle" font-size="9" fill="#526a80">phản hồi: element id · text · screenshot · exception</text>
+    </svg>
+  </div>
+
+  <h3>3.3. Ngăn xếp công cụ &amp; phiên bản đã kiểm chứng</h3>
+  <table>
+    <thead><tr><th style="width:1.8in;">Thành phần</th><th style="width:1.3in;">Phiên bản</th><th>Vai trò trong dự án</th></tr></thead>
+    <tbody>
+      <tr><td>Python &amp; <code>.venv</code></td><td>3.12.7</td><td>Ngôn ngữ viết kịch bản kiểm thử, cô lập thư viện độc lập theo kho mã.</td></tr>
+      <tr><td>Appium Server + UiAutomator2</td><td>3.8.0 (W3C)</td><td>Điều khiển ứng dụng Android thông qua ADB và giao thức W3C WebDriver.</td></tr>
+      <tr><td>Appium-Python-Client &amp; Selenium</td><td>6.1.4 / 4.52.0</td><td>Cung cấp <code>AppiumBy</code>, <code>WebDriverWait</code>, <code>ActionBuilder</code>, <code>PointerInput</code>.</td></tr>
+      <tr><td>pytest &amp; pytest-html</td><td>9.2.0 / 4.2.0</td><td>Chạy toàn bộ suite bằng 1 lệnh, quản lý <code>fixture</code> và xuất báo cáo HTML tự chứa.</td></tr>
+      <tr><td>Android SDK &amp; AVD</td><td>API 34 (<code>Pixel_7</code>)</td><td>Máy ảo 1080×2400 chạy ổn định với <code>-gpu swiftshader_indirect</code>.</td></tr>
+    </tbody>
+  </table>
+  <div class="pfoot"><span>Nhóm A1 · KTPM Class 6</span><span>Báo cáo cuối học phần · Trang 2 / 6</span></div>
+</div>
+
+<!-- ==================== TRANG 3 ==================== -->
+<div class="page">
+  <h2>4. Các chức năng đã kiểm thử trên Swag Labs (Tuần 4 – Tuần 10)</h2>
+  <p>Theo lộ trình phân công của Nhóm App 1 (<code>Phan_cong_GitHub_T6-T11_v3.xlsx</code> và <code>Timeline_Auto_Test_T4-T11_v5.xlsx</code>), nhóm đã phát triển đầy đủ các bộ test theo từng nhánh tuần, đảm bảo mỗi chức năng đều có đặc tả viết bằng lời (<code>testcases.md</code>), có ít nhất 1 kịch bản sai/ngoại lệ và không dùng <code>time.sleep()</code>.</p>
+
+  <h3>4.1. Tuần 4 – 5: Môi trường, Smoke test &amp; Chức năng Đăng nhập</h3>
+  <ul>
+    <li><b>Tuần 4 (<code>tuan-04/test_smoke.py</code>):</b> Mở ứng dụng Swag Labs và xác minh ô <code>test-Username</code> hiển thị. Đủ ảnh chạy đạt của cả 4 thành viên (<code>A48268</code>, <code>A48546</code>, <code>A48942</code>, <code>A49047</code>).</li>
+    <li><b>Tuần 5 (<code>tuan-05/test_login.py</code> – 3/3 PASSED):</b> Kiểm thử đăng nhập đúng (<code>standard_user</code> → vào màn <code>PRODUCTS</code>), tài khoản bị khóa (<code>locked_out_user</code> → <code>Sorry, this user has been locked out.</code>) và bỏ trống mật khẩu (<code>Password is required</code>). Đọc nội dung thông báo qua <code>TextView</code> con nằm bên trong <code>ViewGroup</code> <code>test-Error message</code>.</li>
+  </ul>
+
+  <h3>4.2. Tuần 6 – Chức năng 1: Sắp xếp sản phẩm (<code>PRODUCTS</code>)</h3>
+  <ul>
+    <li><b>Tài liệu áp dụng:</b> <code>5.1 Explicit Waits</code>, <code>5.2 Implicit Waits</code>, <code>7.5 Locate elements By</code>, <code>7.1 Exceptions</code>.</li>
+    <li><b>Kịch bản (<code>tuan-06/test_sort_products.py</code> – 4/4 PASSED trong 66.07s):</b> (1) Sắp xếp <code>Price (low to high)</code> xác nhận <code>Sauce Labs Onesie</code> ($7.99) đứng đầu và giá tăng dần; (2) <code>Name (Z to A)</code> xác nhận <code>Test.allTheThings() T-Shirt (Red)</code> đứng đầu; (3) <code>Price (high to low)</code> ($49.99) minh họa <code>implicitly_wait(5)</code> rồi đặt lại <code>implicitly_wait(0)</code> trước <code>WebDriverWait</code>; (4) Ca ngoại lệ chờ tiêu chí không tồn tại <code>"Price (invalid)"</code> ném đúng <code>TimeoutException</code> rồi bấm <code>Cancel</code> giữ nguyên thứ tự.</li>
+  </ul>
+
+  <h3>4.3. Tuần 7 – Chức năng 2: Chi tiết sản phẩm &amp; quay lại</h3>
+  <ul>
+    <li><b>Tài liệu áp dụng:</b> <code>3.6 History and location</code>, <code>5.1 Explicit Waits</code>, <code>7.19 Remote WebDriver</code>, <code>7.1 Exceptions</code>.</li>
+    <li><b>Thí nghiệm có/không wait:</b> Gọi ngay <code>find_element("test-PRODUCTS")</code> sau khi bấm <code>LOGIN</code> không chờ gây <code>NoSuchElementException</code>; thêm <code>WebDriverWait</code> đạt 100%.</li>
+    <li><b>Kịch bản (<code>tuan-07/test_product_detail.py</code> – 4/4 PASSED trong 83.36s):</b> Đối chiếu tên/giá chi tiết khớp danh sách và quay lại bằng <code>driver.back()</code>; cuộn bằng <code>mobile: scrollGesture</code> bấm <code>ADD TO CART</code> (badge hiện 1); cuộn tìm sản phẩm cuối danh sách bằng <code>AppiumBy.ANDROID_UIAUTOMATOR</code> (<code>UiScrollable</code>); và kiểm chứng thực tế <code>StaleElementReferenceException</code> sau khi pop màn chi tiết bằng <code>driver.back()</code>.</li>
+  </ul>
+
+  <h3>4.4. Tuần 8 – Chức năng 3: Màn DRAWING &amp; hộp thoại quyền + Báo cáo HTML</h3>
+  <ul>
+    <li><b>Tài liệu áp dụng:</b> <code>7.2 Action Chains</code>, <code>3.5 Popup dialogs</code>, <code>7.20 WebElement</code>.</li>
+    <li><b>Kịch bản (<code>tuan-08/test_drawing.py</code> – 3/3 PASSED trong 65.92s):</b> (1) Vẽ nét trên <code>WebView</code> bằng <code>ActionBuilder</code> + <code>PointerInput(touch)</code> (<code>move_to</code>, <code>pointer_down</code>, <code>pointer_up</code>), dùng <code>element.screenshot()</code> đối chiếu byte PNG trước/sau vẽ và sau <code>CLEAR</code>; (2) Vẽ bằng <code>mobile: dragGesture</code>, bấm <code>SAVE</code> xử lý cả hộp thoại xin quyền Android lẫn thông báo <code>Drawing saved successfully to gallery</code> bằng <code>driver.switch_to.alert</code>; (3) Ca sai bấm <code>SAVE</code> trên khung trống xác nhận <code>NoAlertPresentException</code>.</li>
+    <li><b>Báo cáo HTML tuần 8:</b> Chạy toàn bộ 15 ca T4–T8 ra file độc lập <code>tuan-08/report.html</code> đạt <b>15/15 PASSED (256.45s)</b>.</li>
+  </ul>
+  <div class="pfoot"><span>Nhóm A1 · KTPM Class 6</span><span>Báo cáo cuối học phần · Trang 3 / 6</span></div>
+</div>
+
+<!-- ==================== TRANG 4 ==================== -->
+<div class="page">
+  <h3>4.5. Tuần 9 – Chức năng 4: Màn giỏ hàng (<code>YOUR CART</code>) &amp; Ổn định 3 lần chạy</h3>
+  <ul>
+    <li><b>Tài liệu áp dụng:</b> <code>5.1 Explicit Waits</code>, <code>7.20 WebElement</code>, <code>4.3 By XPath</code>.</li>
+    <li><b>Kịch bản (<code>tuan-09/test_cart.py</code> – 3/3 PASSED × 3 lần liên tiếp):</b> Thêm 2 sản phẩm từ <code>PRODUCTS</code> rồi đọc từng khối <code>test-Item</code> trong <code>YOUR CART</code> bằng <code>find_elements</code> kết hợp XPath tương đối (tên, giá, số lượng <code>QTY = 1</code>); xóa 1 sản phẩm kiểm tra badge giảm <code>2 → 1</code> và bấm <code>CONTINUE SHOPPING</code>; ca biên mở giỏ trống kiểm tra danh sách rỗng và không có nút <code>REMOVE</code>.</li>
+    <li><b>Gia cố độ ổn định:</b> Trong tuần 9 nhóm đã bổ sung <code>options.udid = DEVICE_NAME</code> cho toàn bộ tuần 4–9, thay cơ chế reset menu trượt bằng <code>force_app_launch = True</code> + <code>terminate_app/activate_app</code>, đạt 3/3 lần chạy liên tiếp (<code>102.77s</code>, <code>105.61s</code>, <code>96.74s</code>).</li>
+  </ul>
+
+  <h3>4.6. Tuần 10 – Chức năng 5: Xoay màn hình (<code>Portrait / Landscape</code>)</h3>
+  <ul>
+    <li><b>Tài liệu áp dụng:</b> <code>7.19 Remote WebDriver</code>, <code>7.20 WebElement</code>, <code>8.7 Screenshot</code>.</li>
+    <li><b>Kịch bản (<code>tuan-10/test_orientation.py</code> – 3/3 PASSED trong 62.03s):</b> Chuyển đổi <code>driver.orientation</code> giữa <code>PORTRAIT</code> (<code>1080×2400</code>) và <code>LANDSCAPE</code> (<code>2400×1080</code>) trên <code>PRODUCTS</code> và Chi tiết sản phẩm, kiểm chứng <code>get_window_size()</code>, <code>size</code>, <code>location</code>, chụp ảnh đối chiếu bằng <code>save_screenshot()</code>; đồng thời kiểm chứng ở cấu hình mặc định Android, cờ <code>SCREEN_ORIENTATION_PORTRAIT</code> của Swag Labs ném <code>InvalidElementStateException</code>.</li>
+  </ul>
+
+  <h2>5. Tái cấu trúc theo Page Object Model (Tuần 11 · Mục 6.1–6.4)</h2>
+  <p>Để khắc phục việc lặp lại locator và hàm khởi tạo ở các file rời rạc, nhóm đã tổ chức lại toàn bộ 6 cụm chức năng trong thư mục <code>tuan-11/</code> theo chuẩn Page Object Model:</p>
+
+  <table>
+    <thead><tr><th style="width:1.9in;">Tệp / Thành phần</th><th style="width:1.1in;">Mục tài liệu</th><th>Trách nhiệm chính</th></tr></thead>
+    <tbody>
+      <tr><td><code>tuan-11/locators.py</code></td><td>6.4 Locators</td><td>Tập trung toàn bộ locator của 6 màn hình (<code>LoginLocators</code>, <code>MenuLocators</code>, <code>ProductsLocators</code>, <code>ProductDetailLocators</code>, <code>DrawingLocators</code>, <code>CartLocators</code>).</td></tr>
+      <tr><td><code>tuan-11/elements.py</code></td><td>6.3 Page elements</td><td>Lớp descriptor <code>BasePageElement</code> (<code>__set__</code>, <code>__get__</code>) tự chờ hiển thị và <code>clear()</code> trước khi nhập liệu.</td></tr>
+      <tr><td><code>tuan-11/pages/base_page.py</code></td><td>6.2 Page objects</td><td>Lớp cơ sở bọc <code>WebDriverWait</code>, <code>click</code>, <code>find_all</code>, <code>scroll_down</code>, <code>go_back</code>, <code>get_cart_badge</code>, <code>set_orientation</code>.</td></tr>
+      <tr><td>5 lớp trang con (<code>pages/*.py</code>)</td><td>6.2 Page objects</td><td><code>LoginPage</code>, <code>ProductsPage</code>, <code>ProductDetailPage</code>, <code>DrawingPage</code>, <code>CartPage</code> — đóng gói hoàn toàn thao tác nghiệp vụ từng màn.</td></tr>
+      <tr><td><code>tuan-11/conftest.py</code></td><td>pytest fixtures</td><td><code>driver</code> (<code>scope="session"</code>) mở 1 phiên Appium duy nhất; <code>app_sach</code> (<code>scope="function"</code>) reset tiến trình Swag Labs sạch và trả về <code>PORTRAIT</code> sau mỗi test.</td></tr>
+      <tr><td><code>tuan-11/tests/test_pom_swaglabs.py</code></td><td>6.1 Test case</td><td>14 bài kiểm thử bao trọn Đăng nhập (3) + Sắp xếp (3) + Chi tiết (2) + Drawing (2) + Giỏ hàng (2) + Xoay màn hình (2).</td></tr>
+    </tbody>
+  </table>
+
+  <pre># Lệnh chạy toàn bộ bộ Page Object và xuất báo cáo HTML tự chứa
+pytest tuan-11/tests --html=tuan-11/report.html --self-contained-html -v</pre>
+  <div class="pfoot"><span>Nhóm A1 · KTPM Class 6</span><span>Báo cáo cuối học phần · Trang 4 / 6</span></div>
+</div>
+
+<!-- ==================== TRANG 5 ==================== -->
+<div class="page">
+  <h2>6. Kết quả thực nghiệm &amp; Ảnh báo cáo toàn bộ bộ kiểm thử</h2>
+  <p>Toàn bộ bộ Page Object (14 bài kiểm thử) đã được chạy kiểm chứng thực tế <b>3 lần liên tiếp</b> trên Android Emulator <code>Pixel_7</code> (<code>emulator-5554</code>) + Appium <code>3.8.0</code>, đạt <b>42/42 lượt PASSED (tỷ lệ ổn định 100%)</b>:</p>
+
+  <table>
+    <thead><tr><th>Đợt chạy</th><th>Bộ kiểm thử</th><th>Số ca</th><th>Kết quả</th><th>Thời gian</th><th>Ghi chú</th></tr></thead>
+    <tbody>
+      <tr><td>Tuần 8 (Suite T4–T8)</td><td><code>tuan-04</code> → <code>tuan-08</code></td><td>15</td><td><span class="pass">15/15 PASSED</span></td><td>256.45s</td><td>Báo cáo <code>tuan-08/report.html</code></td></tr>
+      <tr><td>Tuần 11 · Lần 1</td><td><code>tuan-11/tests</code> (POM)</td><td>14</td><td><span class="pass">14/14 PASSED</span></td><td>200.20s</td><td>0 lỗi, 0 flaky</td></tr>
+      <tr><td>Tuần 11 · Lần 2</td><td><code>tuan-11/tests</code> (POM)</td><td>14</td><td><span class="pass">14/14 PASSED</span></td><td>202.87s</td><td>0 lỗi, 0 flaky</td></tr>
+      <tr><td>Tuần 11 · Lần 3</td><td><code>tuan-11/tests</code> (POM)</td><td>14</td><td><span class="pass">14/14 PASSED</span></td><td>197.74s</td><td>Xuất <code>tuan-11/report.html</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>6.1. Ảnh báo cáo chạy toàn bộ bộ kiểm thử (<code>tuan-11/report.html</code>)</h3>
+  <img class="report-shot" src="anh/01_report_html_14_passed.png" alt="Báo cáo HTML 14/14 PASSED">
+  <div class="cap">Hình 1: Báo cáo HTML tự chứa <code>tuan-11/report.html</code> xác nhận 14/14 ca Page Object đạt PASSED (0 Failed, 0 Skipped).</div>
+
+  <h3>6.2. Một số ảnh minh chứng chạy thật trên ứng dụng Swag Labs</h3>
+  <div class="gallery">
+    <figure><img src="../tuan-06/anh/01_sap_xep_gia_thap_den_cao.png" alt="Sắp xếp giá"><figcaption>T6: Sắp xếp giá ($7.99)</figcaption></figure>
+    <figure><img src="../tuan-07/anh/02_chi_tiet_cuon_va_them_gio.png" alt="Chi tiết SP"><figcaption>T7: Cuộn chi tiết &amp; thêm giỏ</figcaption></figure>
+    <figure><img src="../tuan-08/anh/04_hop_thoai_luu_thanh_cong.png" alt="Lưu DRAWING"><figcaption>T8: Alert lưu bản vẽ</figcaption></figure>
+    <figure><img src="../tuan-09/anh/01_your_cart_2_san_pham.png" alt="Giỏ hàng"><figcaption>T9: Màn YOUR CART (2 món)</figcaption></figure>
+  </div>
+  <div class="pfoot"><span>Nhóm A1 · KTPM Class 6</span><span>Báo cáo cuối học phần · Trang 5 / 6</span></div>
+</div>
+
+<!-- ==================== TRANG 6 ==================== -->
+<div class="page">
+  <h2>7. Các lỗi thực tế đã xử lý &amp; Bài học kinh nghiệm</h2>
+  <table>
+    <thead><tr><th style="width:1.85in;">Vấn đề thực tế gặp phải</th><th>Nguyên nhân gốc</th><th style="width:2.1in;">Giải pháp nhóm áp dụng</th></tr></thead>
+    <tbody>
+      <tr><td><code>test-Error message</code> trả về chuỗi rỗng</td><td>Khung đỏ là <code>ViewGroup</code>, chữ nằm trong <code>TextView</code> con</td><td>Truy vấn con <code>.//android.widget.TextView</code></td></tr>
+      <tr><td>Appium chọn nhầm emulator <code>127.0.0.1:16384 offline</code></td><td>Thiếu <code>options.udid</code> khi máy có nhiều thiết bị trong <code>adb devices</code></td><td>Cố định <code>options.udid = "emulator-5554"</code> ở tất cả bài test</td></tr>
+      <tr><td>Lỗi <code>pm clear</code> &amp; race condition khi bấm menu <code>RESET APP STATE</code></td><td>Android mới hạn chế <code>pm clear</code>; bấm reset làm menu trượt đang đóng dở</td><td>Dùng <code>no_reset = True</code> kết hợp <code>terminate_app/activate_app</code> trong fixture</td></tr>
+      <tr><td><code>StaleElement</code> không nổ khi mở chi tiết sản phẩm</td><td>React Navigation giữ màn <code>PRODUCTS</code> dưới stack khi push, chỉ unmount khi pop</td><td>Gọi <code>driver.back()</code> pop màn chi tiết rồi tương tác lại nút cũ → nổ đúng ngoại lệ</td></tr>
+      <tr><td><code>AppiumBy.ID</code> không thấy <code>signature-pad</code> trong <code>DRAWING</code></td><td>UiAutomator2 ghép prefix package app vào <code>ID</code> trên <code>WebView</code></td><td>Định vị vùng vẽ qua <code>AppiumBy.CLASS_NAME = android.webkit.WebView</code></td></tr>
+      <tr><td>Xoay ngang ném <code>InvalidElementStateException</code> &amp; reset phiên</td><td><code>MainActivity</code> khóa <code>SCREEN_ORIENTATION_PORTRAIT</code> và tạo lại Activity khi xoay</td><td>Kiểm chứng ca khóa mặc định; dùng <code>wm set-ignore-orientation-request true</code> để test bố cục ngang</td></tr>
+    </tbody>
+  </table>
+
+  <h3>7.1. Ba bài học cốt lõi của nhóm A1</h3>
+  <ul>
+    <li><b>Luôn đọc cây UI thật trước khi viết locator:</b> Dùng Appium Inspector / <code>page_source</code> giúp tránh hoàn toàn việc đoán locator hay ghép sai chỉ số phần tử trong viewport lưới 2 cột.</li>
+    <li><b>Chờ tường minh &amp; cô lập trạng thái là chìa khóa chống flaky:</b> Loại bỏ tuyệt đối <code>time.sleep()</code>, tách bạch <code>implicitly_wait(0)</code> khỏi <code>WebDriverWait</code> và reset tiến trình sạch ở fixture giúp đạt 100% ổn định qua 3 lần chạy liên tiếp.</li>
+    <li><b>Page Object Model tạo khác biệt rõ về khả năng bảo trì:</b> Việc gom locator vào <code>locators.py</code> và dùng chung <code>BasePage</code> + session <code>driver</code> rút ngắn thời gian bảo trì và làm cho bài kiểm thử dễ giải thích trong nhóm.</li>
+  </ul>
+
+  <h2>8. Cách nhóm đã sử dụng AI &amp; Hướng phát triển</h2>
+  <div class="callout amber">
+    <b>Nguyên tắc dùng AI của nhóm A1 (AI hỗ trợ, chạy thật kiểm chứng):</b> Nhóm sử dụng AI để tra cứu cú pháp W3C Actions (<code>ActionBuilder</code> / <code>PointerInput</code>), thiết kế khung Descriptor (mục <code>6.3</code>), giải thích log lỗi ADB/Android và chuẩn hóa tài liệu. Tuy nhiên, mọi gợi ý của AI đều được nhóm đối chiếu trực tiếp với tài liệu chính thức (<code>selenium-python</code>, Appium Docs) và chạy kiểm chứng thật trên <code>Pixel_7</code> — phát hiện và tự sửa nhiều điểm AI suy đoán chưa sát với Swag Labs thực tế (cấu trúc <code>ViewGroup</code>, hành vi <code>StaleElement</code> của React Navigation, <code>WebView</code> ID và khóa hướng <code>SCREEN_ORIENTATION_PORTRAIT</code>).
+  </div>
+
+  <h3>Hướng mở rộng tiếp theo (CI/CD với GitHub Actions)</h3>
+  <p>Bộ Page Object <code>tuan-11/</code> đã sẵn sàng tích hợp vào <b>GitHub Actions</b> (dùng <code>reactivecircus/android-emulator-runner</code> để bật máy ảo Android, cài APK Swag Labs, chạy <code>pytest tuan-11/tests --html=report.html --self-contained-html</code> và tải lên báo cáo làm artifact sau mỗi lần đẩy code hoặc tạo Pull Request).</p>
+
+  <div class="pfoot"><span>Nhóm A1 · KTPM Class 6 · A48546 · A48942 · A48268 · A49047</span><span>Báo cáo cuối học phần · Trang 6 / 6</span></div>
+</div>
+
+</body>
+</html>
