@@ -6,8 +6,10 @@ Mục tiêu: viết 3 bài kiểm thử cho màn hình đăng nhập của ứng
 2. Tài khoản bị khoá   -> hiện thông báo "Sorry, this user has been locked out."
 3. Bỏ trống mật khẩu   -> hiện thông báo "Password is required"
 
-Cách chạy:
-    python3 test_login.py
+Cách chạy (từ thư mục gốc của repo):
+    pytest tuan-05/test_login.py -v
+hoặc chạy trực tiếp bằng Python:
+    python tuan-05/test_login.py
 """
 
 from appium import webdriver
@@ -69,9 +71,22 @@ def dang_xuat(driver):
             EC.element_to_be_clickable((AppiumBy.ACCESSIBILITY_ID, "test-LOGOUT"))
         )
         o_logout.click()
+
+        # 3. Chờ màn hình đăng nhập xuất hiện trở lại
+        WebDriverWait(driver, 15).until(
+            EC.visibility_of_element_located((AppiumBy.ACCESSIBILITY_ID, "test-Username"))
+        )
         print("Đã đăng xuất thành công, về lại màn hình Login.")
     except Exception as e:
         print(f"Không thể đăng xuất tự động: {e}")
+
+
+def dam_bao_o_man_dang_nhap(driver):
+    """Nếu ứng dụng đang mở sẵn ở màn PRODUCTS (do no_reset=True), tự đăng xuất về Login."""
+    if driver.find_elements(AppiumBy.ACCESSIBILITY_ID, "test-Username"):
+        return
+    if driver.find_elements(AppiumBy.ACCESSIBILITY_ID, "test-Menu"):
+        dang_xuat(driver)
 
 
 def dien_ten_dang_nhap(driver, ten_dang_nhap):
@@ -117,6 +132,7 @@ def test_dang_nhap_dung_vao_duoc_manh_products():
     print("\n--- Chạy bài 1: Đăng nhập đúng ---")
     driver = tao_driver()
     try:
+        dam_bao_o_man_dang_nhap(driver)
         print("1. Nhập tên đăng nhập: " + TEN_DANG_NHAP)
         dien_ten_dang_nhap(driver, TEN_DANG_NHAP)
 
@@ -143,6 +159,7 @@ def test_dang_nhap_tai_khoan_bi_khoa():
     print("\n--- Chạy bài 2: Tài khoản bị khóa ---")
     driver = tao_driver()
     try:
+        dam_bao_o_man_dang_nhap(driver)
         print("1. Nhập tên đăng nhập bị khoá: " + TEN_DANG_NHAP_BI_KHOA)
         dien_ten_dang_nhap(driver, TEN_DANG_NHAP_BI_KHOA)
 
@@ -165,6 +182,7 @@ def test_dang_nhap_bi_trong_mat_khau():
     print("\n--- Chạy bài 3: Bỏ trống mật khẩu ---")
     driver = tao_driver()
     try:
+        dam_bao_o_man_dang_nhap(driver)
         print("1. Nhập tên đăng nhập: " + TEN_DANG_NHAP)
         dien_ten_dang_nhap(driver, TEN_DANG_NHAP)
 

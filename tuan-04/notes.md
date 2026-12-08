@@ -27,7 +27,15 @@
 
 ### Câu 1: Một script Appium gồm những bước nào? Mỗi bước ứng với dòng nào trong `test_smoke.py`?
 
-Một script Appium thường gồm các bước: khởi tạo session → tìm hoặc chờ phần tử → thao tác với phần tử → kiểm tra kết quả → đóng session.
+Một script Appium gồm 5 bước cơ bản, tương ứng trực tiếp với các dòng trong `tuan-04/test_smoke.py`:
+
+| Bước | Ý nghĩa | Vị trí trong `tuan-04/test_smoke.py` |
+|---|---|---|
+| 1. Cấu hình & khởi tạo session | Tạo `UiAutomator2Options` (Android, UiAutomator2, package/activity Swag Labs) và kết nối Appium server qua `webdriver.Remote(...)` | Dòng 26–38 (`tao_driver()`) và dòng 43 |
+| 2. Tìm / chờ phần tử | Dùng `WebDriverWait(driver, 60)` + `EC.visibility_of_element_located` tìm ô `test-Username` theo `AppiumBy.ACCESSIBILITY_ID` | Dòng 51–53 |
+| 3. Thao tác với phần tử | *(Với smoke test chỉ kiểm tra hiển thị; sang tuần 5 sẽ dùng `send_keys`, `click`)* | — |
+| 4. Kiểm tra kết quả | Khẳng định phần tử đang hiển thị trên màn hình bằng `assert o_username.is_displayed()` | Dòng 57 |
+| 5. Đóng session | Luôn gọi `driver.quit()` trong khối `finally` để giải phóng phiên Appium dù test pass hay fail | Dòng 60–63 |
 
 
 ### Câu 2: Appium client, Appium server và driver UiAutomator2 lần lượt chạy ở đâu?
@@ -90,7 +98,14 @@ Kết quả mong đợi là thấy package `com.swaglabsmobileapp`.
 - `finally` rất quan trọng để đảm bảo app luôn được đóng, kể cả khi test thất bại.
 - Cần phân biệt lỗi do code test và lỗi do môi trường (Appium server, máy ảo, ADB) để sửa đúng chỗ.
 
-## 6. Ghi chú về việc dùng AI
+## 6. Ghi chú theo từng thành viên
+
+- **A48546 (Trưởng nhóm – ktphu1612):** Cài môi trường Windows (Node.js, JDK 17, Android Studio AVD Pixel_7, Appium 2 + UiAutomator2), dựng kho GitHub `ktpm-class6`, viết `tuan-04/test_smoke.py` và chạy đạt `PASSED` (ảnh `tuan-04/anh/A48546_smoke.png`). Học được cách đọc log Appium server để tách lỗi môi trường khỏi lỗi script.
+- **A48942:** Tạo môi trường ảo `.venv` trên Windows, cài `Appium-Python-Client` + `pytest`, tự chạy lại `test_smoke.py` trên máy ảo thành công (ảnh `tuan-04/anh/A48942_smoke.png`). Hiểu quy tắc pytest tự phát hiện file `test_*.py` và hàm `test_*`.
+- **A48268 (Đinh Văn Thanh):** Cài đặt Appium và chạy smoke test trên Windows PowerShell đạt `PASSED` (ảnh `tuan-04/anh/A48268_smoke.png`), nộp qua Pull Request. Nắm được luồng kết nối từ Python client → cổng `4723` → UiAutomator2 → thiết bị Android.
+- **A49047 (Lê Văn Việt):** Cài môi trường và chạy smoke test bằng `python3` trên Linux đạt `PASSED` (ảnh `tuan-04/anh/A49047_smoke.png`). Học cách cài APK bằng ADB và kiểm tra package `com.swaglabsmobileapp`.
+
+## 7. Ghi chú về việc dùng AI
 
 - Nhóm có dùng AI để hỗ trợ giải thích kiến trúc Appium, cách chờ phần tử và cách xử lý một số lỗi môi trường.
 - Câu trả lời của AI giúp hiểu nhanh hơn, nhưng nhóm đã kiểm tra lại bằng cách chạy test thực tế và đối chiếu với Appium Inspector.

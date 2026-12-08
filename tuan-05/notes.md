@@ -122,6 +122,7 @@ tuan-05/test_login.py::test_dang_nhap_bi_trong_mat_khau           PASSED
 - `01_dang_nhap_dung_vao_manh_PRODUCTS.png`
 - `02_tai_khoan_bi_khoa.png`
 - `03_bo_trong_mat_khau.png`
+- `04_ket_qua_pytest_3_passed.png` (kết quả chạy `pytest tuan-05/test_login.py -v` – 3/3 PASSED)
 
 ## 6. Lỗi gặp và cách sửa
 
@@ -144,7 +145,14 @@ Lưu ý: lỗi máy ảo treo/offline là lỗi môi trường, không phải l�
 - Phải kiểm tra cấu trúc cây giao diện (ViewGroup/TextView) để lấy đúng dữ liệu.
 - Cần phân biệt lỗi code với lỗi môi trường như máy ảo treo, Appium server dừng hay ADB mất kết nối.
 
-## 8. Ghi chú về việc dùng AI
+## 8. Ghi chú theo từng thành viên
+
+- **A48546 (Trưởng nhóm – ktphu1612):** Soạn bộ 3 test case bằng lời trong `tuan-05/testcases.md`, dùng Appium Inspector tra accessibility id và hoàn thiện kịch bản kiểm thử Đăng nhập cùng ảnh minh chứng chạy trên emulator `Pixel_7`. Phát hiện khung lỗi `test-Error message` là `ViewGroup` nên cần lấy `TextView` con mới đọc được nội dung.
+- **A48942:** Review code `test_login.py`, đối chiếu 3 hàm test với 3 test case trong `testcases.md` và kiểm tra thông báo lỗi của `assert` khi cố tình làm sai dữ liệu. Hiểu rõ cách pytest báo `AssertionError` khi kết quả thực tế khác mong đợi.
+- **A48268 (Đinh Văn Thanh):** Thực hành tìm phần tử bằng Appium Inspector, kiểm chứng chạy lại 3 bài test trên máy cá nhân và ghi nhận lỗi môi trường khi emulator bị treo hoặc mất kết nối ADB.
+- **A49047 (Lê Văn Việt):** Xử lý lỗi quyền `pm clear` trên Android mới bằng `options.no_reset = True` kết hợp hàm `dang_xuat()` để trả app về màn Login sau ca đăng nhập thành công, giúp 3 bài test chạy ổn định trên cả thiết bị thật lẫn máy ảo.
+
+## 9. Ghi chú về việc dùng AI
 
 - Nhóm có dùng AI để hỗ trợ giải thích cách tìm phần tử, cách dùng `WebDriverWait`, cách đọc thông báo lỗi trong `ViewGroup` và cách xử lý lỗi máy ảo/ADB.
 - Câu trả lời của AI giúp hiểu nhanh hơn, nhưng nhóm đã kiểm tra lại bằng cách chạy test thật và xem kết quả trên Appium Inspector.

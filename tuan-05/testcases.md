@@ -169,3 +169,4 @@ Kết quả mong đợi:
   - `01_dang_nhap_dung_vao_manh_PRODUCTS.png`
   - `02_tai_khoan_bi_khoa.png`
   - `03_bo_trong_mat_khau.png`
+  - `04_ket_qua_pytest_3_passed.png` (ảnh terminal `pytest` xác nhận 3/3 PASSED)
