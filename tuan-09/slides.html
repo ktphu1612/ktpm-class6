@@ -1,0 +1,342 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Nhóm A1 · Tuần 9 · KIỂM THỬ GIỎ HÀNG</title><style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #10243e;
+    background: #dfe5ec;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .slide {
+    position: relative;
+    width: 13.333in;
+    height: 7.5in;
+    overflow: hidden;
+    background: #ffffff;
+    page-break-after: always;
+    break-after: page;
+  }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  @media screen {
+    body { padding: 24px 0; }
+    .slide { margin: 0 auto 24px; box-shadow: 0 10px 36px rgba(15, 39, 66, .22); }
+  }
+
+  /* ---------- shared layout ---------- */
+  .top { position: absolute; top: .46in; left: .66in; right: .66in; }
+  .kicker {
+    font-size: 9.2pt; font-weight: 700; letter-spacing: .16em;
+    color: #0e7c86; text-transform: uppercase; margin-bottom: .06in;
+  }
+  h2 { margin: 0; font-size: 25.5pt; line-height: 1.12; letter-spacing: -.01em; color: #0f2742; }
+  h2 code { font-size: 20.5pt; padding: .015in .08in; border-radius: .06in; vertical-align: baseline; }
+  .rule { width: .72in; height: 4px; background: #f2a93b; border-radius: 4px; margin-top: .11in; }
+  .content { position: absolute; top: 1.54in; left: .66in; right: .66in; bottom: .62in; }
+  .content.vcenter { display: flex; flex-direction: column; justify-content: center; }
+  .foot {
+    position: absolute; left: .66in; right: .66in; bottom: .25in;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 8.4pt; color: #7b8a9a; letter-spacing: .04em;
+    border-top: 1px solid #e2e8ef; padding-top: .08in;
+  }
+  .foot b { color: #42566a; font-weight: 600; }
+  .pnum { font-weight: 700; color: #0e7c86; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 9.2pt;
+    background: #eef3f7;
+    padding: .01in .045in;
+    border-radius: .035in;
+    color: #0b5b63;
+  }
+
+  /* ---------- cover ---------- */
+  .cover {
+    background:
+      radial-gradient(900px 600px at 88% 12%, rgba(14, 124, 134, .42), transparent 60%),
+      radial-gradient(700px 500px at 78% 88%, rgba(242, 169, 59, .16), transparent 65%),
+      #0b1f35;
+    color: #fff;
+  }
+  .cover::before {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: .45in .45in;
+  }
+  .cover .inner { position: absolute; left: .84in; top: .98in; width: 7.4in; z-index: 2; }
+  .cover .badge {
+    display: inline-block; padding: .07in .18in; border: 1px solid rgba(126, 224, 231, .55);
+    border-radius: 999px; color: #a9eef2; font-size: 9.2pt; font-weight: 700;
+    letter-spacing: .12em; text-transform: uppercase; margin-bottom: .24in;
+  }
+  .cover h1 {
+    margin: 0; font-size: 40pt; line-height: 1.08; letter-spacing: -.02em; font-weight: 800;
+  }
+  .cover h1 span { color: #7ee0e7; }
+  .cover .sub {
+    margin-top: .22in; font-size: 14.5pt; line-height: 1.48; color: #c9d7e4; max-width: 7.1in;
+  }
+  .cover .sub b { color: #fff; font-weight: 600; }
+  .cover .topics {
+    display: flex; flex-wrap: wrap; gap: .08in; margin-top: .24in;
+  }
+  .cover .topic {
+    background: rgba(126, 224, 231, .12);
+    border: 1px solid rgba(126, 224, 231, .34);
+    color: #d7f5f7;
+    padding: .05in .12in;
+    border-radius: .07in;
+    font-size: 9.2pt;
+    font-weight: 600;
+  }
+  .cover .meta {
+    position: absolute; left: .84in; bottom: .72in; z-index: 2;
+    display: flex; gap: .5in; align-items: flex-end;
+  }
+  .cover .meta .label { font-size: 8.2pt; letter-spacing: .14em; color: #7fa3bf; text-transform: uppercase; margin-bottom: .05in; }
+  .cover .meta .value { font-size: 11pt; color: #fff; font-weight: 600; }
+  .cover .stack {
+    position: absolute; right: .72in; top: .98in; width: 4.35in; height: 5.5in; z-index: 1;
+  }
+  .phone {
+    position: absolute; right: .18in; top: .08in; width: 2.3in; height: 4.7in;
+    border: 10px solid #163b58; border-radius: .38in;
+    background: linear-gradient(160deg, #102b45, #0a1a2b);
+    box-shadow: 0 28px 60px rgba(0,0,0,.4);
+    transform: rotate(4deg);
+  }
+  .phone::before {
+    content: ""; position: absolute; top: -.06in; left: 50%; transform: translateX(-50%);
+    width: .75in; height: .17in; background: #163b58; border-radius: 0 0 .12in .12in;
+  }
+  .phone .screen {
+    position: absolute; inset: .16in; border-radius: .22in; overflow: hidden; background: #f6f8fb;
+  }
+  .phone .bar { height: .4in; background: #0e7c86; display: flex; align-items: center; justify-content: space-between; padding: 0 .14in; color: #fff; font-size: 7.5pt; font-weight: 700; }
+  .phone .modal { margin: .26in .16in 0; background: #fff; border: 1px solid #d4e0ec; border-radius: .1in; padding: .12in; box-shadow: 0 6px 16px rgba(15,39,66,.12); }
+  .phone .mtitle { font-size: 7.5pt; font-weight: 700; color: #475d72; text-align: center; margin-bottom: .09in; }
+  .phone .mopt { font-size: 7pt; color: #0e7c86; text-align: center; padding: .055in 0; border-top: 1px solid #eef3f7; font-weight: 600; }
+  .phone .mopt.active { background: #e8f6f7; color: #094f56; border-radius: .04in; }
+  .codecard {
+    position: absolute; left: 0; bottom: .18in; width: 3.7in;
+    background: rgba(9, 25, 41, .94); border: 1px solid rgba(126, 224, 231, .3);
+    border-radius: .13in; padding: .16in .19in; box-shadow: 0 18px 40px rgba(0,0,0,.38);
+    transform: rotate(-1.8deg);
+  }
+  .codecard .dots { display: flex; gap: .07in; margin-bottom: .09in; }
+  .codecard .dots i { width: .09in; height: .09in; border-radius: 50%; background: #33526c; display: block; }
+  .codecard .dots i:first-child { background: #f2a93b; }
+  .codecard code {
+    display: block; background: transparent; padding: 0; font-size: 8pt; line-height: 1.58; color: #cfe3f1; white-space: pre;
+  }
+  .codecard .kw { color: #7ee0e7; }
+  .codecard .st { color: #f6c36e; }
+
+  .cover .foot { border-top-color: rgba(255,255,255,.14); color: #7fa3bf; }
+  .cover .foot b { color: #c9d7e4; }
+  .cover .pnum { color: #7ee0e7; }
+
+  /* ---------- cards & grids ---------- */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .26in; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: .22in; }
+  .card {
+    background: #f6f9fc; border: 1px solid #dfe8f1; border-radius: .12in;
+    padding: .2in .22in .18in; position: relative; overflow: hidden;
+  }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 4px; background: #0e7c86; }
+  .card.warn::before { background: #f2a93b; }
+  .card.dark::before { background: #0f2742; }
+  .card.red::before { background: #c0504d; }
+  .card .tag { font-size: 8.2pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #0e7c86; margin-bottom: .06in; }
+  .card.warn .tag { color: #c47d0e; }
+  .card.red .tag { color: #b53f3c; }
+  .card h3 { margin: 0 0 .08in; font-size: 14.5pt; color: #0f2742; }
+  .card p { margin: 0; font-size: 10.6pt; line-height: 1.46; color: #43576b; }
+  .card ul { margin: .08in 0 0; padding-left: .18in; }
+  .card li { font-size: 10.2pt; line-height: 1.45; color: #43576b; margin-bottom: .045in; }
+  .card li b { color: #0f2742; }
+
+  .callout {
+    margin-top: .16in; background: #eef8f8; border: 1px solid #b9dfe2; border-left: 5px solid #0e7c86;
+    border-radius: .09in; padding: .12in .18in; font-size: 10.2pt; line-height: 1.44; color: #2b4857;
+  }
+  .callout.amber {
+    background: #fff9ec; border-color: #eed49b; border-left-color: #f2a93b; color: #5c4213;
+  }
+  .callout b { color: #0f2742; }
+
+  /* ---------- code panel ---------- */
+  .codepanel { background: #0d2238; border-radius: .11in; padding: .15in .18in; color: #d7e6f2; }
+  .codepanel .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .09in; }
+  .codepanel .dots { display: flex; gap: .06in; }
+  .codepanel .dots i { width: .085in; height: .085in; border-radius: 50%; background: #2d4b66; display: block; }
+  .codepanel .dots i:nth-child(1) { background: #f2a93b; }
+  .codepanel .dots i:nth-child(2) { background: #7ee0e7; }
+  .codepanel .fname { font-family: Consolas, monospace; font-size: 8.2pt; color: #7fa3bf; }
+  .codepanel pre { margin: 0; font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; line-height: 1.54; white-space: pre; }
+  .codepanel .kw { color: #7ee0e7; }
+  .codepanel .st { color: #f6c36e; }
+  .codepanel .cm { color: #7f9cb4; font-style: italic; }
+
+  /* ---------- slide 2 architecture ---------- */
+  .diagramcard {
+    background: #f8fbfd; border: 1px solid #d9e5ef; border-radius: .13in;
+    padding: .1in .16in .08in; height: 3.85in;
+  }
+  .arch { width: 100%; height: 100%; display: block; }
+  .arch text { font-family: "Segoe UI", Arial, sans-serif; }
+  .debugrow { display: grid; grid-template-columns: repeat(4, 1fr); gap: .14in; margin-top: .14in; }
+  .debug {
+    background: #fff; border: 1px solid #dde7f0; border-radius: .08in;
+    padding: .09in .12in; font-size: 9pt; line-height: 1.35; color: #4a5f73;
+  }
+  .debug b { display: block; color: #0f2742; font-size: 9.4pt; margin-bottom: .02in; }
+  .debug.red { border-left: 3px solid #c0504d; }
+  .debug.amber { border-left: 3px solid #f2a93b; }
+
+  /* ---------- tables ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: 9.9pt; }
+  thead th {
+    background: #0f2742; color: #fff; text-align: left; padding: .09in .11in;
+    font-size: 8.7pt; letter-spacing: .04em; text-transform: uppercase;
+  }
+  thead th:first-child { border-radius: .07in 0 0 0; }
+  thead th:last-child { border-radius: 0 .07in 0 0; }
+  tbody td { padding: .09in .11in; border-bottom: 1px solid #e3eaf1; vertical-align: top; color: #3e5367; line-height: 1.38; }
+  tbody tr:nth-child(even) td { background: #f7fafc; }
+  tbody td:first-child { font-weight: 700; color: #0f2742; }
+  .pass { display: inline-block; background: #e7f6ee; color: #167a4a; font-weight: 700; font-size: 8.2pt; padding: .025in .085in; border-radius: 999px; }
+
+  /* ---------- demo side panel ---------- */
+  .demo-wrap { display: grid; grid-template-columns: 1.56fr 1fr; gap: .26in; }
+  .sidepanel { background: #f6f9fc; border: 1px solid #dde7f0; border-radius: .12in; padding: .18in; }
+  .bigpass { display: flex; align-items: baseline; gap: .1in; margin-bottom: .06in; }
+  .bigpass .n { font-size: 33pt; font-weight: 800; color: #0e7c86; line-height: 1; }
+  .bigpass .t { font-size: 10.5pt; color: #5a6b7b; }
+  .sidepanel .label { font-size: 8pt; letter-spacing: .12em; text-transform: uppercase; color: #7b8a9a; font-weight: 700; margin: .1in 0 .05in; }
+  .cmd { background: #0d2238; color: #d7e6f2; border-radius: .07in; padding: .08in .11in; font-family: Consolas, monospace; font-size: 8.4pt; line-height: 1.45; }
+  .chips { display: flex; flex-wrap: wrap; gap: .05in; }
+  .chip { background: #fff; border: 1px solid #cddde9; border-radius: 999px; padding: .025in .085in; font-size: 8pt; color: #33505f; font-family: Consolas, monospace; }
+
+  /* ---------- slide 7 screenshots & lessons ---------- */
+  .result-wrap { display: grid; grid-template-columns: 1.06fr .94fr; gap: .28in; }
+  .shots { display: flex; gap: .12in; align-items: flex-start; justify-content: center; }
+  .shot { text-align: center; }
+  .shot img {
+    height: 3.35in; width: auto; border-radius: .12in; border: 2px solid #d9e5ef;
+    box-shadow: 0 8px 20px rgba(15,39,66,.15); display: block;
+  }
+  .shot .cap { font-size: 8.2pt; color: #5a6b7b; margin-top: .07in; line-height: 1.35; }
+  .lessons { display: flex; flex-direction: column; gap: .1in; }
+  .lesson { display: flex; gap: .11in; align-items: flex-start; }
+  .lesson .n {
+    width: .29in; height: .29in; border-radius: .07in; background: #0f2742; color: #7ee0e7;
+    font-size: 9.5pt; font-weight: 800; display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  }
+  .lesson p { margin: .015in 0 0; font-size: 10.1pt; line-height: 1.4; color: #43576b; }
+  .lesson b { color: #0f2742; }
+
+  /* ---------- slide 8 closing ---------- */
+  .closing { background: #0b1f35; color: #fff; }
+  .closing::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(800px 500px at 82% 18%, rgba(14,124,134,.42), transparent 62%),
+      radial-gradient(600px 420px at 20% 92%, rgba(242,169,59,.12), transparent 65%);
+  }
+  .closing .inner { position: absolute; left: .8in; top: .76in; right: .8in; z-index: 2; }
+  .closing h2 { color: #fff; font-size: 30pt; }
+  .closing .lead { color: #b9cad9; font-size: 12.5pt; margin-top: .08in; }
+  .takeaways { display: grid; grid-template-columns: repeat(3, 1fr); gap: .2in; margin-top: .32in; }
+  .takeaway {
+    background: rgba(255,255,255,.055); border: 1px solid rgba(126,224,231,.22);
+    border-radius: .12in; padding: .18in .19in .16in;
+  }
+  .takeaway .n { font-size: 9.5pt; font-weight: 800; color: #f2a93b; letter-spacing: .12em; }
+  .takeaway h3 { margin: .06in 0 .06in; font-size: 13.5pt; color: #fff; }
+  .takeaway p { margin: 0; font-size: 9.9pt; line-height: 1.45; color: #b9cad9; }
+  .next {
+    margin-top: .26in; display: flex; align-items: center; gap: .18in;
+    background: rgba(126,224,231,.08); border-left: 4px solid #7ee0e7;
+    border-radius: .08in; padding: .14in .2in;
+  }
+  .next .tag { font-size: 8.4pt; letter-spacing: .12em; color: #7ee0e7; font-weight: 700; text-transform: uppercase; }
+  .next p { margin: .03in 0 0; font-size: 10.8pt; color: #dbe7f1; line-height: 1.45; }
+  .next b { color: #fff; }
+  .closing .qmark {
+    position: absolute; right: .9in; bottom: .32in; font-size: 145pt; line-height: 1;
+    color: rgba(126,224,231,.09); font-weight: 800; z-index: 1;
+  }
+  .sources { margin-top: .24in; font-size: 8.2pt; line-height: 1.55; color: #7fa3bf; position: relative; z-index: 2; }
+  .sources b { color: #a9c2d6; }
+  .closing .foot { border-top-color: rgba(255,255,255,.14); color: #7fa3bf; }
+  .closing .foot b { color: #c9d7e4; }
+  .closing .pnum { color: #7ee0e7; }
+  .closing code { background: rgba(126,224,231,.15); color: #9deef3; padding: .01in .055in; }
+
+
+  .cover .screen .evidence { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .theory .card { min-height: 1.30in; }
+  .theory .card p { font-size: 11.4pt; }
+  .theory { row-gap: .15in; }
+  .sheet-reference { color: #0b5b63; font-size: 9.2pt; margin: .11in 0 0; }
+  .sheet-reference a { color: inherit; }
+  .flow-title { display: flex; align-items: center; justify-content: center; gap: .16in; margin: .33in 0; }
+  .flow-title span { font-size: 13pt; font-weight: 700; padding: .13in .23in; color: #0f2742; background: #eef8f8; border: 1px solid #b9dfe2; border-radius: .10in; }
+  .flow-title i { color: #0e7c86; font-style: normal; font-size: 17pt; }
+  .stages .card { min-height: 1.5in; }
+  .evidence-layout { display: grid; grid-template-columns: 1fr 3.02in; gap: .25in; align-items: start; }
+  .report-frame { display: flex; align-items: flex-start; justify-content: center; background: #f6f9fc; border: 1px solid #dde7f0; border-radius: .12in; padding: .13in; }
+  .report-frame img { display: block; width: 100%; max-height: 4.65in; object-fit: contain; }
+  .media-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .16in; }
+  .media-row figure { margin: 0; padding: .12in; background: #f6f9fc; border: 1px solid #dde7f0; border-radius: .10in; }
+  .media-row img { display: block; height: 3.5in; width: 100%; object-fit: contain; }
+  .media-row figcaption { margin-top: .08in; text-align: center; color: #42566a; font-size: 10pt; }
+  .cmd { overflow-wrap: anywhere; }
+  .codepanel pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .code-layout { grid-template-columns: 1.15fr 1fr; }
+  .result-warn .bigpass .n { color: #b53f3c; }
+</style></head><body>
+<section class="slide cover">
+      <div class="inner"><div class="badge">Tuần 9 · Báo cáo kiểm thử Android</div>
+        <h1>KIỂM THỬ<br><span>GIỎ HÀNG</span></h1>
+        <div class="sub">Đối chiếu tên, giá, số lượng và badge khi thêm hoặc xóa sản phẩm trong YOUR CART.</div>
+        <div class="topics"><span class="topic">YOUR CART</span><span class="topic">Explicit Wait</span><span class="topic">find_elements</span><span class="topic">CONTINUE SHOPPING</span></div>
+      </div><div class="meta"><div><div class="label">Nhóm thực hiện</div><div class="value">Nhóm A1 (App 1) · KTPM Class 6</div></div>
+        <div><div class="label">Công cụ</div><div class="value">Appium · UiAutomator2 · pytest</div></div></div>
+      <div class="stack"><div class="phone"><div class="screen"><img class="evidence" src="anh/chay-lai/01_your_cart_2_san_pham.png" alt="Màn hình Swag Labs"></div></div>
+      <div class="codecard"><div class="dots"><i></i><i></i><i></i></div><code>pytest
+  tuan-09/test_cart.py -v</code></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 9</span><span class="pnum">01 / 08</span></div></section>
+<section class="slide"><header class="top"><div class="kicker">01 · Lý thuyết được giao · Nhóm A1</div><h2>Chờ đúng trạng thái và định vị trong giỏ</h2><div class="rule"></div></header><div class="content vcenter">
+      <div class="theory grid3"><article class="card "><div class="tag">5.1 · Explicit Waits</div><h3>Chờ giao diện cập nhật</h3><p>WebDriverWait và visibility_of_element_located xác nhận YOUR CART đã hiện. Sau thao tác xóa, chờ số mục và badge đổi về giá trị mong đợi.</p></article><article class="card warn"><div class="tag">7.20 · WebElement</div><h3>Kiểm tra dữ liệu trong từng dòng</h3><p>find_elements trả danh sách phần tử. Đọc text của tên, giá, số lượng và click nút REMOVE trong mục đã xác định. Danh sách rỗng biểu thị không tìm thấy mục nào.</p></article><article class="card dark"><div class="tag">4.3 · By XPath</div><h3>Giới hạn phạm vi tìm kiếm</h3><p>Ưu tiên AppiumBy.ACCESSIBILITY_ID khi ứng dụng có nhãn phù hợp. Dùng XPath tương đối bên trong dòng giỏ khi cần tìm phần tử con theo cây giao diện.</p></article></div>
+      <div class="callout"><b>API và thao tác trong bài</b> · AppiumBy.ACCESSIBILITY_ID · AppiumBy.XPATH · find_elements · text · click · WebDriverWait · EC.visibility_of_element_located</div>
+      <p class="sheet-reference">Nguồn · <a href="https://docs.google.com/spreadsheets/d/1iOs5fvOxvkHQwqh_QQYTblzJ-Vl1I9mt/edit#range=B37:F37">Phân công &amp; Output · Dòng 37</a></p></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 9</span><span class="pnum">02 / 08</span></div></section>
+<section class="slide"><header class="top"><div class="kicker">02 · Phạm vi kiểm thử</div><h2>Các trạng thái cần xác nhận</h2><div class="rule"></div></header><div class="content vcenter"><div class="grid3 stages"><article class="card "><div class="tag">Chuẩn bị</div><h3>Thêm hai sản phẩm</h3><p>Thêm Sauce Labs Backpack và Sauce Labs Bike Light từ danh sách PRODUCTS.</p></article><article class="card warn"><div class="tag">Đối chiếu</div><h3>Tên, giá và số lượng</h3><p>Đọc dữ liệu từng dòng trong YOUR CART. Đối chiếu giá $29.99, $9.99 và QTY = 1 cho mỗi món.</p></article><article class="card dark"><div class="tag">Cập nhật</div><h3>Kiểm tra badge</h3><p>Sau khi xóa Backpack, chờ giỏ chỉ còn Bike Light và badge cập nhật từ 2 xuống 1.</p></article></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 9</span><span class="pnum">03 / 08</span></div></section>
+<section class="slide"><header class="top"><div class="kicker">03 · Kỹ thuật Appium</div><h2>Đếm các mục đang hiển thị trong giỏ</h2><div class="rule"></div></header><div class="content vcenter">
+      <div class="grid2 code-layout">
+        <div class="codepanel"><div class="head"><div class="dots"><i></i><i></i><i></i></div><span class="fname">Đoạn mã minh họa</span></div><pre># Đọc danh sách các mục đang hiển thị trong giỏ
+items = driver.find_elements(
+    AppiumBy.ACCESSIBILITY_ID, &quot;test-Item&quot;
+)
+assert len(items) == expected_count</pre></div>
+        <div class="lessons"><div class="lesson"><span class="n">01</span><p>Đợi số mục cập nhật sau thao tác xóa trước khi đọc danh sách.</p></div><div class="lesson"><span class="n">02</span><p>Dùng find_elements để kiểm tra danh sách rỗng.</p></div><div class="lesson"><span class="n">03</span><p>Xác nhận màn PRODUCTS xuất hiện sau CONTINUE SHOPPING.</p></div></div>
+      </div><div class="grid2" style="margin-top:.25in"><article class="card "><div class="tag">Xóa một sản phẩm</div><h3>Tìm REMOVE trong đúng dòng</h3><p>Xác định mục theo tên sản phẩm rồi thao tác trong dòng đó để tránh xóa nhầm khi danh sách có nhiều món.</p></article><article class="card warn"><div class="tag">Giỏ hàng trống</div><h3>Kiểm tra trạng thái biên</h3><p>Xác nhận không có sản phẩm, nút REMOVE hay badge. CONTINUE SHOPPING vẫn đưa người dùng về PRODUCTS.</p></article></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 9</span><span class="pnum">04 / 08</span></div></section>
+<section class="slide"><header class="top"><div class="kicker">04 · Thiết kế ca kiểm thử</div><h2>Bộ 3 ca kiểm thử</h2><div class="rule"></div></header><div class="content vcenter">
+      <table><thead><tr><th scope="col">Mã</th><th scope="col">Kịch bản</th><th scope="col">Kết quả mong đợi</th></tr></thead>
+      <tbody><tr><td>TC-CART-01</td><td>Thêm Backpack và Bike Light</td><td>Hai món đúng tên và giá, mỗi món QTY = 1, badge = 2.</td></tr><tr><td>TC-CART-02</td><td>Xóa Backpack và tiếp tục mua</td><td>Còn Bike Light, badge = 1, quay lại PRODUCTS.</td></tr><tr><td>TC-CART-03</td><td>Mở giỏ hàng trống</td><td>Không có mục, REMOVE hoặc badge. Vẫn quay lại PRODUCTS.</td></tr></tbody></table></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 9</span><span class="pnum">05 / 08</span></div></section>
+<section class="slide"><header class="top"><div class="kicker">05 · Chạy và ghi nhận kết quả</div><h2>Kết quả pytest trên KTPM_API34</h2><div class="rule"></div></header><div class="content vcenter"><div class="evidence-layout">
+      <div class="report-frame"><img src="anh/chay-lai/pytest.png" alt="Ảnh chụp báo cáo pytest tuần 9"></div>
+      <aside class="sidepanel"><div class="bigpass"><span class="n">3/3 PASSED</span></div><p>Tất cả ca kiểm thử đều đạt</p>
+      <div class="label">Lệnh chạy</div><div class="cmd">python -m pytest tuan-09/test_cart.py -v</div>
+      <div class="label">Thiết bị</div><div class="chips"><span class="chip">Android 14 · API 34</span><span class="chip">emulator-5554</span></div>
+      <div class="label">Ảnh báo cáo</div><code>anh/chay-lai/pytest.png</code></aside></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 9</span><span class="pnum">06 / 08</span></div></section>
+<section class="slide"><header class="top"><div class="kicker">06 · Ảnh minh chứng</div><h2>Ảnh giao diện Swag Labs</h2><div class="rule"></div></header><div class="content vcenter"><div class="media-row"><figure><img src="anh/chay-lai/01_your_cart_2_san_pham.png" alt="Giỏ có hai sản phẩm"><figcaption>Giỏ có hai sản phẩm</figcaption></figure><figure><img src="anh/chay-lai/02_your_cart_sau_khi_xoa_con_1.png" alt="Giỏ còn một sản phẩm"><figcaption>Giỏ còn một sản phẩm</figcaption></figure><figure><img src="anh/chay-lai/03_your_cart_trong.png" alt="Giỏ trống"><figcaption>Giỏ trống</figcaption></figure></div><div class="callout"><b>Nguồn ảnh</b> · Lần chạy trên KTPM_API34, lưu trong <code>tuan-09/anh/</code></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 9</span><span class="pnum">07 / 08</span></div></section>
+<section class="slide closing"><div class="inner"><div class="kicker" style="color:#7ee0e7">07 · Tổng kết</div><h2>Các điểm cần kiểm tra trong demo</h2>
+      <div class="takeaways"><article class="takeaway"><div class="n">01 · Chuẩn bị</div><h3>Thêm hai sản phẩm</h3><p>Thêm Sauce Labs Backpack và Sauce Labs Bike Light từ danh sách PRODUCTS.</p></article><article class="takeaway"><div class="n">02 · Đối chiếu</div><h3>Tên, giá và số lượng</h3><p>Đọc dữ liệu từng dòng trong YOUR CART. Đối chiếu giá $29.99, $9.99 và QTY = 1 cho mỗi món.</p></article><article class="takeaway"><div class="n">03 · Cập nhật</div><h3>Kiểm tra badge</h3><p>Sau khi xóa Backpack, chờ giỏ chỉ còn Bike Light và badge cập nhật từ 2 xuống 1.</p></article></div>
+      <div class="next"><div><div class="tag">Kết quả</div><p><b>3/3 PASSED</b> · Tất cả ca kiểm thử đều đạt</p></div></div>
+      <div class="sources"><b>Tài liệu trong thư mục tuần 9</b> · <code>notes.md</code> · <code>testcases.md</code> · <code>test_cart.py</code></div></div><div class="qmark" aria-hidden="true">?</div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 9</span><span class="pnum">08 / 08</span></div></section>
+</body></html>
