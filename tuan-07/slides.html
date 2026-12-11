@@ -318,26 +318,43 @@
         <div><div class="label">Công cụ</div><div class="value">Appium · UiAutomator2 · pytest</div></div></div>
       <div class="stack"><div class="phone"><div class="screen"><img class="evidence" src="anh/chay-lai/01_man_chi_tiet_san_pham.png" alt="Màn hình Swag Labs"></div></div>
       <div class="codecard"><div class="dots"><i></i><i></i><i></i></div><code>pytest
-  tuan-07/test_product_detail.py -v</code></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">01 / 08</span></div></section>
+  tuan-07/test_product_detail.py -v</code></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">01 / 11</span></div></section>
 <section class="slide">
   <header class="top"><div class="kicker">01 · Selenium Python · Nhóm A1</div><h2>Mở chi tiết sản phẩm và quay lại</h2><div class="rule"></div></header>
   <div class="content vcenter">
     <table class="theory-guide">
-      <thead><tr><th scope="col">Mục tài liệu</th><th scope="col">Dùng khi nào?</th><th scope="col">Dùng lệnh gì và kiểm tra gì?</th></tr></thead>
+      <thead><tr><th scope="col">Mục tài liệu</th><th scope="col">Dùng để làm gì?</th><th scope="col">Áp dụng trong bài kiểm thử tuần 7</th></tr></thead>
       <tbody>
-          <tr><td><a href="https://selenium-python.readthedocs.io/navigating.html#navigation-history-and-location">3.6 · History and location</a></td><td>Đang ở trang chi tiết và muốn về màn trước.</td><td>Gọi <code>driver.back()</code>. Khi danh sách PRODUCTS hiện lại, kiểm tra ứng dụng đã quay đúng màn.</td></tr>
-          <tr><td><a href="https://selenium-python.readthedocs.io/waits.html#explicit-waits">5.1 · Explicit Waits</a></td><td>Vừa chuyển màn hoặc vừa cuộn. Phần tử có thể chưa sẵn sàng.</td><td>Dùng <code>WebDriverWait(...).until(...)</code>. Chờ tên và giá hiển thị trước khi đọc. Chờ ADD TO CART bấm được trước khi <code>click()</code>.</td></tr>
-          <tr><td><a href="https://selenium-python.readthedocs.io/api.html#remote-webdriver">7.19 · Remote WebDriver</a></td><td>Nút ADD TO CART nằm dưới ảnh, ngoài vùng nhìn thấy.</td><td>Gửi <code>mobile: scrollGesture</code> qua phiên Appium để cuộn. Muốn tìm đúng sản phẩm cuối, dùng <code>UiScrollable</code> với <code>ANDROID_UIAUTOMATOR</code>.</td></tr>
-          <tr><td><a href="https://selenium-python.readthedocs.io/api.html#exceptions">7.1 · Exceptions</a></td><td>Đã đóng trang chi tiết nhưng bài test vẫn giữ tham chiếu nút của trang đó.</td><td>Tham chiếu cũ có thể báo <code>StaleElementReferenceException</code>. Bài test xác nhận có lỗi này. Khi cần thao tác tiếp, tìm lại phần tử trên màn hiện tại.</td></tr>
+          <tr><td><a href="https://selenium-python.readthedocs.io/navigating.html#navigation-history-and-location">3.6 · History and location</a></td><td>Dùng để kiểm tra việc đi tới và quay lại giữa các màn hình. <code>driver.back()</code> tương đương thao tác bấm Quay lại trên Android.</td><td>Từ màn chi tiết Backpack, gọi <code>driver.back()</code>. Sau đó kiểm tra tiêu đề <b>PRODUCTS</b> đã hiện để xác nhận app trở về danh sách sản phẩm.</td></tr>
+          <tr><td><a href="https://selenium-python.readthedocs.io/waits.html#explicit-waits">5.1 · Explicit Waits</a></td><td>Dùng để đợi một điều kiện cụ thể. <code>WebDriverWait</code> kiểm tra lặp lại đến khi điều kiện đúng hoặc hết thời gian chờ.</td><td>Sau khi mở Backpack, đợi tên và giá <b>hiển thị</b> rồi mới đọc để so với danh sách. Khi thêm vào giỏ, đợi nút <b>ADD TO CART</b> <b>bấm được</b> rồi mới gọi <code>click()</code>.</td></tr>
+          <tr><td><a href="https://selenium-python.readthedocs.io/api.html#remote-webdriver">7.19 · Remote WebDriver</a></td><td>Dùng để điều khiển ứng dụng qua một phiên từ xa. Script Python gửi lệnh đến Appium. Appium thực hiện thao tác trên máy ảo Android và trả kết quả.</td><td>Nút <b>ADD TO CART</b> nằm dưới ảnh, nên script gửi lệnh riêng của Appium <code>mobile: scrollGesture</code> để cuộn xuống. Bài test kiểm tra nút đổi thành <b>REMOVE</b> sau khi bấm.</td></tr>
+          <tr><td><a href="https://selenium-python.readthedocs.io/api.html#exceptions">7.1 · Exceptions</a></td><td>Ngoại lệ cho biết vì sao một lệnh không thực hiện được. <code>StaleElementReferenceException</code> nghĩa là phần tử đã tìm trước đó không còn dùng được.</td><td>Sau khi quay về <b>PRODUCTS</b>, bài kiểm thử cố tình dùng lại nút <b>BACK TO PRODUCTS</b> đã tìm ở màn chi tiết và xác nhận ngoại lệ. Khi thao tác tiếp, tìm phần tử trên màn hình hiện tại.</td></tr>
       </tbody>
     </table>
     <div class="callout"><b>Trong demo</b> · mở Backpack → kiểm tra tên và giá → cuộn để thấy ADD TO CART → quay về PRODUCTS.</div>
     <p class="sheet-reference">Tài liệu Selenium Python · <a href="https://docs.google.com/spreadsheets/d/1iOs5fvOxvkHQwqh_QQYTblzJ-Vl1I9mt/edit#range=B19:F19">Bảng phân công A1 · Dòng 19</a>.</p>
   </div>
-  <div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">02 / 08</span></div>
+  <div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">02 / 11</span></div>
 </section>
-<section class="slide"><header class="top"><div class="kicker">02 · Phạm vi kiểm thử</div><h2>Các trạng thái cần xác nhận</h2><div class="rule"></div></header><div class="content vcenter"><div class="grid3 stages"><article class="card "><div class="tag">Điều hướng</div><h3>Từ danh sách đến chi tiết</h3><p>Đọc tên và giá trên thẻ sản phẩm, mở chi tiết rồi chờ vùng nội dung xuất hiện.</p></article><article class="card warn"><div class="tag">Đối chiếu</div><h3>Tên và giá phải khớp</h3><p>So sánh dữ liệu đã đọc từ PRODUCTS với thông tin trên trang chi tiết.</p></article><article class="card dark"><div class="tag">Quay lại</div><h3>Về màn hình PRODUCTS</h3><p>Gọi driver.back() và chờ danh sách hiển thị trước khi thực hiện bước tiếp theo.</p></article></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">03 / 08</span></div></section>
-<section class="slide"><header class="top"><div class="kicker">03 · Kỹ thuật Appium</div><h2>Chờ danh sách sau khi quay lại</h2><div class="rule"></div></header><div class="content vcenter">
+<section class="slide"><header class="top"><div class="kicker">02 · Phạm vi kiểm thử</div><h2>Các trạng thái cần xác nhận</h2><div class="rule"></div></header><div class="content vcenter"><div class="grid3 stages"><article class="card "><div class="tag">Điều hướng</div><h3>Từ danh sách đến chi tiết</h3><p>Đọc tên và giá trên thẻ sản phẩm, mở chi tiết rồi chờ vùng nội dung xuất hiện.</p></article><article class="card warn"><div class="tag">Đối chiếu</div><h3>Tên và giá phải khớp</h3><p>So sánh dữ liệu đã đọc từ PRODUCTS với thông tin trên trang chi tiết.</p></article><article class="card dark"><div class="tag">Quay lại</div><h3>Về màn hình PRODUCTS</h3><p>Gọi driver.back() và chờ danh sách hiển thị trước khi thực hiện bước tiếp theo.</p></article></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">03 / 11</span></div></section>
+<section class="slide">
+  <header class="top"><div class="kicker">03 · Selenium Python · 5.1 Explicit Waits</div><h2>Chờ theo việc sắp làm</h2><div class="rule"></div></header>
+  <div class="content vcenter">
+    <div class="grid2" style="gap:.26in">
+      <article class="card">
+        <div class="tag">Đọc thông tin</div><h3>Chờ phần tử hiển thị</h3>
+        <p><code>visibility_of_element_located</code> trả phần tử khi nó xuất hiện và hiển thị trên màn hình. Khi mở Backpack, chờ vùng chi tiết hiện rồi đọc tên và giá.</p>
+      </article>
+      <article class="card warn">
+        <div class="tag">Bấm nút</div><h3>Chờ phần tử bấm được</h3>
+        <p><code>element_to_be_clickable</code> kiểm tra phần tử đã hiển thị và đang được bật. Sau khi cuộn tới <b>ADD TO CART</b>, chờ điều kiện này rồi gọi <code>click()</code>.</p>
+      </article>
+    </div>
+    <div class="callout"><b>Khi điều kiện chưa đúng</b> · <code>WebDriverWait</code> kiểm tra lại trong thời hạn đã đặt. Nếu hết hạn mà điều kiện vẫn sai, Selenium báo <code>TimeoutException</code>.</div></div>
+  <div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">04 / 11</span></div>
+</section>
+
+<section class="slide"><header class="top"><div class="kicker">04 · Kỹ thuật Appium</div><h2>Chờ danh sách sau khi quay lại</h2><div class="rule"></div></header><div class="content vcenter">
       <div class="grid2 code-layout">
         <div class="codepanel"><div class="head"><div class="dots"><i></i><i></i><i></i></div><span class="fname">Đoạn mã minh họa</span></div><pre>driver.back()
 WebDriverWait(driver, 20).until(
@@ -346,19 +363,52 @@ WebDriverWait(driver, 20).until(
     ))
 )</pre></div>
         <div class="lessons"><div class="lesson"><span class="n">01</span><p>Chờ đúng màn hình trước khi đọc hoặc bấm.</p></div><div class="lesson"><span class="n">02</span><p>Tìm lại phần tử sau khi chuyển màn để tránh dùng tham chiếu đã cũ.</p></div><div class="lesson"><span class="n">03</span><p>Dùng pytest.raises để kiểm tra hai ngoại lệ dự kiến.</p></div></div>
-      </div><div class="grid2" style="margin-top:.25in"><article class="card "><div class="tag">Trong trang chi tiết</div><h3>Cuộn đến ADD TO CART</h3><p>Dùng mobile: scrollGesture trên vùng nội dung rồi chờ nút có thể bấm. Sau khi thêm, kiểm tra nút REMOVE và badge 1.</p></article><article class="card warn"><div class="tag">Trong danh sách</div><h3>Tìm sản phẩm cuối</h3><p>Dùng UiScrollable để tìm Test.allTheThings() T-Shirt (Red). Mở chi tiết để kiểm tra giá $15.99.</p></article></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">04 / 08</span></div></section>
-<section class="slide"><header class="top"><div class="kicker">04 · Thiết kế ca kiểm thử</div><h2>Bộ 4 ca kiểm thử</h2><div class="rule"></div></header><div class="content vcenter">
+      </div><div class="grid2" style="margin-top:.25in"><article class="card "><div class="tag">Trong trang chi tiết</div><h3>Cuộn đến ADD TO CART</h3><p>Dùng mobile: scrollGesture trên vùng nội dung rồi chờ nút có thể bấm. Sau khi thêm, kiểm tra nút REMOVE và badge 1.</p></article><article class="card warn"><div class="tag">Trong danh sách</div><h3>Tìm sản phẩm cuối</h3><p>Dùng UiScrollable để tìm Test.allTheThings() T-Shirt (Red). Mở chi tiết để kiểm tra giá $15.99.</p></article></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">05 / 11</span></div></section>
+<section class="slide">
+  <header class="top"><div class="kicker">05 · Demo trực tiếp · TC-DETAIL-01</div><h2>Đối chiếu tên và giá của Backpack</h2><div class="rule"></div></header>
+  <div class="content vcenter">
+    <div class="grid3 stages">
+      <article class="card"><div class="tag">01 · PRODUCTS</div><h3>Ghi lại tên và giá</h3><p>Lấy giá trị trên thẻ sản phẩm đầu tiên. Đây là dữ liệu để đối chiếu khi mở chi tiết.</p></article>
+      <article class="card warn"><div class="tag">02 · Chi tiết</div><h3>Đọc cùng hai thông tin</h3><p>Bấm vào Backpack, chờ màn chi tiết xuất hiện rồi đọc lại tên và giá. Khi demo, chỉ trực tiếp hai thông tin này trên màn hình.</p></article>
+      <article class="card dark"><div class="tag">03 · Kết quả</div><h3>Xác nhận dữ liệu khớp</h3><p>Kiểm tra tên ở hai màn trùng nhau và giá cũng trùng nhau. Gọi <code>driver.back()</code> rồi xác nhận <b>PRODUCTS</b> hiện lại.</p></article>
+    </div>
+    <div class="codepanel" style="margin-top:.20in">
+      <div class="head"><div class="dots"><i></i><i></i><i></i></div><span class="fname">test_product_detail.py · Hai phép kiểm tra</span></div>
+      <pre>assert ten_chi_tiet == ten_danh_sach
+assert gia_chi_tiet == gia_danh_sach</pre>
+    </div></div>
+  <div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">06 / 11</span></div>
+</section>
+
+<section class="slide">
+  <header class="top"><div class="kicker">06 · Demo ngoại lệ · TC-DETAIL-04</div><h2>Vì sao nút cũ không còn bấm được?</h2><div class="rule"></div></header>
+  <div class="content vcenter">
+    <div class="grid3 stages">
+      <article class="card"><div class="tag">01 · Mở chi tiết</div><h3>Lưu nút quay lại</h3><p>Tìm <b>BACK TO PRODUCTS</b> trên màn chi tiết và lưu phần tử vào <code>o_nut_quay_lai</code>.</p></article>
+      <article class="card warn"><div class="tag">02 · Đóng chi tiết</div><h3>Quay lại PRODUCTS</h3><p>Gọi <code>driver.back()</code> rồi đợi danh sách hiện. Màn chi tiết đã đóng, nên nút vừa lưu đã bị gỡ khỏi giao diện.</p></article>
+      <article class="card dark"><div class="tag">03 · Thử lại</div><h3>Xác nhận ngoại lệ</h3><p>Cố tình bấm qua phần tử vừa lưu. <code>pytest.raises</code> kiểm tra rằng Selenium báo đúng ngoại lệ dự kiến.</p></article>
+    </div>
+    <div class="codepanel" style="margin-top:.20in">
+      <div class="head"><div class="dots"><i></i><i></i><i></i></div><span class="fname">test_product_detail.py · Ngoại lệ dự kiến</span></div>
+      <pre>with pytest.raises(StaleElementReferenceException):
+    o_nut_quay_lai.click()</pre>
+    </div>
+    <div class="callout">Ca này còn kiểm tra <code>TimeoutException</code> khi đợi một tên sản phẩm không tồn tại.</div></div>
+  <div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">07 / 11</span></div>
+</section>
+
+<section class="slide"><header class="top"><div class="kicker">07 · Thiết kế ca kiểm thử</div><h2>Bộ 4 ca kiểm thử</h2><div class="rule"></div></header><div class="content vcenter">
       <table><thead><tr><th scope="col">Mã</th><th scope="col">Kịch bản</th><th scope="col">Kết quả mong đợi</th></tr></thead>
-      <tbody><tr><td>TC-DETAIL-01</td><td>Mở sản phẩm đầu tiên và quay lại</td><td>Tên và giá khớp. driver.back() về PRODUCTS.</td></tr><tr><td>TC-DETAIL-02</td><td>Cuộn chi tiết, thêm vào giỏ</td><td>ADD TO CART đổi thành REMOVE. Badge hiện 1.</td></tr><tr><td>TC-DETAIL-03</td><td>Cuộn đến sản phẩm cuối</td><td>Mở đúng áo đỏ giá $15.99 và quay lại được.</td></tr><tr><td>TC-DETAIL-04</td><td>Tham chiếu màn cũ và tên không tồn tại</td><td>Lần lượt gặp StaleElementReferenceException và TimeoutException.</td></tr></tbody></table></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">05 / 08</span></div></section>
-<section class="slide"><header class="top"><div class="kicker">05 · Chạy và ghi nhận kết quả</div><h2>Kết quả pytest trên KTPM_API34</h2><div class="rule"></div></header><div class="content vcenter"><div class="evidence-layout">
+      <tbody><tr><td>TC-DETAIL-01</td><td>Mở sản phẩm đầu tiên và quay lại</td><td>Tên và giá khớp. driver.back() về PRODUCTS.</td></tr><tr><td>TC-DETAIL-02</td><td>Cuộn chi tiết, thêm vào giỏ</td><td>ADD TO CART đổi thành REMOVE. Badge hiện 1.</td></tr><tr><td>TC-DETAIL-03</td><td>Cuộn đến sản phẩm cuối</td><td>Mở đúng áo đỏ giá $15.99 và quay lại được.</td></tr><tr><td>TC-DETAIL-04</td><td>Tham chiếu màn cũ và tên không tồn tại</td><td>Lần lượt gặp StaleElementReferenceException và TimeoutException.</td></tr></tbody></table></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">08 / 11</span></div></section>
+<section class="slide"><header class="top"><div class="kicker">08 · Chạy và ghi nhận kết quả</div><h2>Kết quả pytest trên KTPM_API34</h2><div class="rule"></div></header><div class="content vcenter"><div class="evidence-layout">
       <div class="report-frame"><img src="anh/chay-lai/pytest.png" alt="Ảnh chụp báo cáo pytest tuần 7"></div>
       <aside class="sidepanel"><div class="bigpass"><span class="n">4/4 PASSED</span></div><p>Tất cả ca kiểm thử đều đạt</p>
       <div class="label">Lệnh chạy</div><div class="cmd">python -m pytest tuan-07/test_product_detail.py -v</div>
       <div class="label">Thiết bị</div><div class="chips"><span class="chip">Android 14 · API 34</span><span class="chip">emulator-5554</span></div>
-      <div class="label">Ảnh báo cáo</div><code>anh/chay-lai/pytest.png</code></aside></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">06 / 08</span></div></section>
-<section class="slide"><header class="top"><div class="kicker">06 · Ảnh minh chứng</div><h2>Ảnh giao diện Swag Labs</h2><div class="rule"></div></header><div class="content vcenter"><div class="media-row"><figure><img src="anh/chay-lai/01_man_chi_tiet_san_pham.png" alt="Màn chi tiết sản phẩm"><figcaption>Màn chi tiết sản phẩm</figcaption></figure><figure><img src="anh/chay-lai/02_chi_tiet_cuon_va_them_gio.png" alt="Sau khi cuộn và thêm vào giỏ"><figcaption>Sau khi cuộn và thêm vào giỏ</figcaption></figure><figure><img src="anh/chay-lai/03_chi_tiet_san_pham_cuoi.png" alt="Chi tiết sản phẩm cuối"><figcaption>Chi tiết sản phẩm cuối</figcaption></figure></div><div class="callout"><b>Nguồn ảnh</b> · Lần chạy trên KTPM_API34, lưu trong <code>tuan-07/anh/</code></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">07 / 08</span></div></section>
-<section class="slide closing"><div class="inner"><div class="kicker" style="color:#7ee0e7">07 · Tổng kết</div><h2>Các điểm cần kiểm tra trong demo</h2>
+      <div class="label">Ảnh báo cáo</div><code>anh/chay-lai/pytest.png</code></aside></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">09 / 11</span></div></section>
+<section class="slide"><header class="top"><div class="kicker">09 · Ảnh minh chứng</div><h2>Ảnh giao diện Swag Labs</h2><div class="rule"></div></header><div class="content vcenter"><div class="media-row"><figure><img src="anh/chay-lai/01_man_chi_tiet_san_pham.png" alt="Màn chi tiết sản phẩm"><figcaption>Màn chi tiết sản phẩm</figcaption></figure><figure><img src="anh/chay-lai/02_chi_tiet_cuon_va_them_gio.png" alt="Sau khi cuộn và thêm vào giỏ"><figcaption>Sau khi cuộn và thêm vào giỏ</figcaption></figure><figure><img src="anh/chay-lai/03_chi_tiet_san_pham_cuoi.png" alt="Chi tiết sản phẩm cuối"><figcaption>Chi tiết sản phẩm cuối</figcaption></figure></div><div class="callout"><b>Nguồn ảnh</b> · Lần chạy trên KTPM_API34, lưu trong <code>tuan-07/anh/</code></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">10 / 11</span></div></section>
+<section class="slide closing"><div class="inner"><div class="kicker" style="color:#7ee0e7">10 · Tổng kết</div><h2>Các điểm cần kiểm tra trong demo</h2>
       <div class="takeaways"><article class="takeaway"><div class="n">01 · Điều hướng</div><h3>Từ danh sách đến chi tiết</h3><p>Đọc tên và giá trên thẻ sản phẩm, mở chi tiết rồi chờ vùng nội dung xuất hiện.</p></article><article class="takeaway"><div class="n">02 · Đối chiếu</div><h3>Tên và giá phải khớp</h3><p>So sánh dữ liệu đã đọc từ PRODUCTS với thông tin trên trang chi tiết.</p></article><article class="takeaway"><div class="n">03 · Quay lại</div><h3>Về màn hình PRODUCTS</h3><p>Gọi driver.back() và chờ danh sách hiển thị trước khi thực hiện bước tiếp theo.</p></article></div>
       <div class="next"><div><div class="tag">Kết quả</div><p><b>4/4 PASSED</b> · Tất cả ca kiểm thử đều đạt</p></div></div>
-      <div class="sources"><b>Tài liệu trong thư mục tuần 7</b> · <code>notes.md</code> · <code>testcases.md</code> · <code>test_product_detail.py</code></div></div><div class="qmark" aria-hidden="true">?</div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">08 / 08</span></div></section>
+      <div class="sources"><b>Tài liệu trong thư mục tuần 7</b> · <code>notes.md</code> · <code>testcases.md</code> · <code>test_product_detail.py</code></div></div><div class="qmark" aria-hidden="true">?</div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">11 / 11</span></div></section>
 </body></html>
