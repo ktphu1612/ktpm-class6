@@ -300,6 +300,14 @@
   .codepanel pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .code-layout { grid-template-columns: 1.15fr 1fr; }
   .result-warn .bigpass .n { color: #b53f3c; }
+
+  .theory-guide { table-layout: fixed; }
+  .theory-guide th { font-size: 9pt; }
+  .theory-guide th:first-child { width: 22%; }
+  .theory-guide th:nth-child(2) { width: 32%; }
+  .theory-guide td { font-size: 11.4pt; line-height: 1.38; padding: .105in .13in; }
+  .theory-guide td:first-child a { color: #0b626a; text-decoration: underline; text-underline-offset: .16em; }
+  .theory-guide td code { font-size: 9.7pt; overflow-wrap: anywhere; }
 </style></head><body>
 <section class="slide cover">
       <div class="inner"><div class="badge">Tuần 9 · Báo cáo kiểm thử Android</div>
@@ -311,10 +319,22 @@
       <div class="stack"><div class="phone"><div class="screen"><img class="evidence" src="anh/chay-lai/01_your_cart_2_san_pham.png" alt="Màn hình Swag Labs"></div></div>
       <div class="codecard"><div class="dots"><i></i><i></i><i></i></div><code>pytest
   tuan-09/test_cart.py -v</code></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 9</span><span class="pnum">01 / 08</span></div></section>
-<section class="slide"><header class="top"><div class="kicker">01 · Lý thuyết được giao · Nhóm A1</div><h2>Chờ đúng trạng thái và định vị trong giỏ</h2><div class="rule"></div></header><div class="content vcenter">
-      <div class="theory grid3"><article class="card "><div class="tag">5.1 · Explicit Waits</div><h3>Chờ giao diện cập nhật</h3><p>WebDriverWait và visibility_of_element_located xác nhận YOUR CART đã hiện. Sau thao tác xóa, chờ số mục và badge đổi về giá trị mong đợi.</p></article><article class="card warn"><div class="tag">7.20 · WebElement</div><h3>Kiểm tra dữ liệu trong từng dòng</h3><p>find_elements trả danh sách phần tử. Đọc text của tên, giá, số lượng và click nút REMOVE trong mục đã xác định. Danh sách rỗng biểu thị không tìm thấy mục nào.</p></article><article class="card dark"><div class="tag">4.3 · By XPath</div><h3>Giới hạn phạm vi tìm kiếm</h3><p>Ưu tiên AppiumBy.ACCESSIBILITY_ID khi ứng dụng có nhãn phù hợp. Dùng XPath tương đối bên trong dòng giỏ khi cần tìm phần tử con theo cây giao diện.</p></article></div>
-      <div class="callout"><b>API và thao tác trong bài</b> · AppiumBy.ACCESSIBILITY_ID · AppiumBy.XPATH · find_elements · text · click · WebDriverWait · EC.visibility_of_element_located</div>
-      <p class="sheet-reference">Nguồn · <a href="https://docs.google.com/spreadsheets/d/1iOs5fvOxvkHQwqh_QQYTblzJ-Vl1I9mt/edit#range=B37:F37">Phân công &amp; Output · Dòng 37</a></p></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 9</span><span class="pnum">02 / 08</span></div></section>
+<section class="slide">
+  <header class="top"><div class="kicker">01 · Selenium Python · Nhóm A1</div><h2>Đọc đúng từng món trong giỏ hàng</h2><div class="rule"></div></header>
+  <div class="content vcenter">
+    <table class="theory-guide">
+      <thead><tr><th scope="col">Mục tài liệu</th><th scope="col">Dùng khi nào?</th><th scope="col">Dùng lệnh gì và kiểm tra gì?</th></tr></thead>
+      <tbody>
+          <tr><td><a href="https://selenium-python.readthedocs.io/waits.html#explicit-waits">5.1 · Explicit Waits</a></td><td>Vừa mở giỏ hoặc vừa xóa món. Giao diện cần thời gian cập nhật.</td><td>Dùng <code>WebDriverWait</code> chờ tiêu đề YOUR CART hiển thị. Sau khi xóa Backpack, chờ giỏ còn đúng một dòng rồi đọc dữ liệu.</td></tr>
+          <tr><td><a href="https://selenium-python.readthedocs.io/api.html#remote-webdriver-webelement">7.20 · WebElement</a></td><td>Cần kiểm tra tên, giá và số lượng của từng món.</td><td>Dùng <code>find_elements</code> lấy các dòng giỏ. Đọc <code>.text</code> của từng phần tử trong mỗi dòng. Khi giỏ trống, danh sách trả về phải là <code>[]</code>.</td></tr>
+          <tr><td><a href="https://selenium-python.readthedocs.io/locating-elements.html#locating-by-xpath">4.3 · By XPath</a></td><td>Mỗi dòng đều có tên, giá và số lượng. Tìm toàn màn hình dễ đọc nhầm dữ liệu của món khác.</td><td>Chọn dòng sản phẩm trước, rồi dùng <code>dong.find_element(AppiumBy.XPATH, ...)</code> với XPath bắt đầu bằng <code>.//</code> để đọc tên, giá và số lượng bên trong dòng đó.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout"><b>Trong demo</b> · thêm Backpack và Bike Light → kiểm tra hai dòng → xóa Backpack → giỏ chỉ còn Bike Light.</div>
+    <p class="sheet-reference">Tài liệu Selenium Python · <a href="https://docs.google.com/spreadsheets/d/1iOs5fvOxvkHQwqh_QQYTblzJ-Vl1I9mt/edit#range=B37:F37">Bảng phân công A1 · Dòng 37</a>.</p>
+  </div>
+  <div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 9</span><span class="pnum">02 / 08</span></div>
+</section>
 <section class="slide"><header class="top"><div class="kicker">02 · Phạm vi kiểm thử</div><h2>Các trạng thái cần xác nhận</h2><div class="rule"></div></header><div class="content vcenter"><div class="grid3 stages"><article class="card "><div class="tag">Chuẩn bị</div><h3>Thêm hai sản phẩm</h3><p>Thêm Sauce Labs Backpack và Sauce Labs Bike Light từ danh sách PRODUCTS.</p></article><article class="card warn"><div class="tag">Đối chiếu</div><h3>Tên, giá và số lượng</h3><p>Đọc dữ liệu từng dòng trong YOUR CART. Đối chiếu giá $29.99, $9.99 và QTY = 1 cho mỗi món.</p></article><article class="card dark"><div class="tag">Cập nhật</div><h3>Kiểm tra badge</h3><p>Sau khi xóa Backpack, chờ giỏ chỉ còn Bike Light và badge cập nhật từ 2 xuống 1.</p></article></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 9</span><span class="pnum">03 / 08</span></div></section>
 <section class="slide"><header class="top"><div class="kicker">03 · Kỹ thuật Appium</div><h2>Đếm các mục đang hiển thị trong giỏ</h2><div class="rule"></div></header><div class="content vcenter">
       <div class="grid2 code-layout">

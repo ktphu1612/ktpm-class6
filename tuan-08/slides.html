@@ -300,6 +300,14 @@
   .codepanel pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .code-layout { grid-template-columns: 1.15fr 1fr; }
   .result-warn .bigpass .n { color: #b53f3c; }
+
+  .theory-guide { table-layout: fixed; }
+  .theory-guide th { font-size: 9pt; }
+  .theory-guide th:first-child { width: 22%; }
+  .theory-guide th:nth-child(2) { width: 32%; }
+  .theory-guide td { font-size: 11.4pt; line-height: 1.38; padding: .105in .13in; }
+  .theory-guide td:first-child a { color: #0b626a; text-decoration: underline; text-underline-offset: .16em; }
+  .theory-guide td code { font-size: 9.7pt; overflow-wrap: anywhere; }
 </style></head><body>
 <section class="slide cover">
       <div class="inner"><div class="badge">Tuần 8 · Báo cáo kiểm thử Android</div>
@@ -311,10 +319,22 @@
       <div class="stack"><div class="phone"><div class="screen"><img class="evidence" src="anh/chay-lai/04_hop_thoai_luu_thanh_cong.png" alt="Màn hình Swag Labs"></div></div>
       <div class="codecard"><div class="dots"><i></i><i></i><i></i></div><code>pytest
   tuan-08/test_drawing.py -v</code></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 8</span><span class="pnum">01 / 08</span></div></section>
-<section class="slide"><header class="top"><div class="kicker">01 · Lý thuyết được giao · Nhóm A1</div><h2>Chuỗi thao tác chạm, hộp thoại và ảnh phần tử</h2><div class="rule"></div></header><div class="content vcenter">
-      <div class="theory grid3"><article class="card "><div class="tag">7.2 · Action Chains</div><h3>Tạo cử chỉ chạm</h3><p>ActionBuilder dùng PointerInput loại touch để xếp các bước move_to, pointer_down, di chuyển qua các điểm và pointer_up. Có thể gọi mobile: dragGesture qua execute_script để kéo theo tọa độ.</p></article><article class="card warn"><div class="tag">3.5 · Popup dialogs</div><h3>Chờ và xử lý hộp thoại</h3><p>Đợi hộp thoại xuất hiện, truy cập bằng switch_to.alert rồi đọc nội dung và gọi accept(). Khi lưu, phân biệt hộp thoại xin quyền với hộp thoại xác nhận lưu.</p></article><article class="card dark"><div class="tag">7.20 · WebElement</div><h3>Chụp ảnh riêng canvas</h3><p>element.screenshot() chỉ lưu vùng của phần tử. So sánh ảnh hoặc dữ liệu PNG trước và sau khi vẽ để phát hiện thay đổi trong canvas.</p></article></div>
-      <div class="callout"><b>API và thao tác trong bài</b> · ActionBuilder · PointerInput (touch) · pointer_down · move_to · pointer_up · execute_script (mobile: dragGesture) · switch_to.alert · element.screenshot</div>
-      <p class="sheet-reference">Nguồn · <a href="https://docs.google.com/spreadsheets/d/1iOs5fvOxvkHQwqh_QQYTblzJ-Vl1I9mt/edit#range=B28:F28">Phân công &amp; Output · Dòng 28</a></p></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 8</span><span class="pnum">02 / 08</span></div></section>
+<section class="slide">
+  <header class="top"><div class="kicker">01 · Selenium Python · Nhóm A1</div><h2>Vẽ, lưu và kiểm tra nét vẽ</h2><div class="rule"></div></header>
+  <div class="content vcenter">
+    <table class="theory-guide">
+      <thead><tr><th scope="col">Mục tài liệu</th><th scope="col">Dùng khi nào?</th><th scope="col">Dùng lệnh gì và kiểm tra gì?</th></tr></thead>
+      <tbody>
+          <tr><td><a href="https://selenium-python.readthedocs.io/api.html#action-chains">7.2 · Action Chains</a></td><td>Muốn mô phỏng một nét vẽ bằng ngón tay.</td><td>Dùng <code>ActionBuilder</code> với <code>PointerInput</code> kiểu touch. Các bước là đến điểm đầu → chạm xuống → kéo → nhấc tay. Appium cũng có <code>mobile: dragGesture</code> để kéo giữa hai điểm.</td></tr>
+          <tr><td><a href="https://selenium-python.readthedocs.io/navigating.html#popup-dialogs">3.5 · Popup dialogs</a></td><td>Sau khi bấm SAVE, ứng dụng có thể hỏi quyền rồi báo đã lưu.</td><td>Chờ hộp thoại xuất hiện, đọc <code>driver.switch_to.alert.text</code> rồi gọi <code>accept()</code>. Nếu Android hỏi quyền, xử lý hộp thoại đó trước khi kiểm tra thông báo lưu.</td></tr>
+          <tr><td><a href="https://selenium-python.readthedocs.io/api.html#remote-webdriver-webelement">7.20 · WebElement</a></td><td>Cần biết nét vẽ có xuất hiện trên canvas hay không.</td><td>Chụp riêng canvas bằng <code>element.screenshot()</code> hoặc lấy <code>screenshot_as_png</code>. Ảnh sau khi vẽ phải khác ảnh trống. Sau CLEAR, ảnh phải trở về như ban đầu.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout"><b>Trong demo</b> · chụp canvas trống → vẽ một nét → xác nhận ảnh đã đổi → bấm SAVE và đọc hộp thoại.</div>
+    <p class="sheet-reference">Tài liệu Selenium Python · <a href="https://docs.google.com/spreadsheets/d/1iOs5fvOxvkHQwqh_QQYTblzJ-Vl1I9mt/edit#range=B28:F28">Bảng phân công A1 · Dòng 28</a>.</p>
+  </div>
+  <div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 8</span><span class="pnum">02 / 08</span></div>
+</section>
 <section class="slide"><header class="top"><div class="kicker">02 · Phạm vi kiểm thử</div><h2>Các trạng thái cần xác nhận</h2><div class="rule"></div></header><div class="content vcenter"><div class="grid3 stages"><article class="card "><div class="tag">Mở màn hình</div><h3>Menu → DRAWING</h3><p>Đăng nhập, mở menu và vào DRAWING. Chờ WebView hiển thị trước khi thao tác.</p></article><article class="card warn"><div class="tag">Đối chiếu</div><h3>Ảnh canvas trước và sau</h3><p>Chụp riêng phần tử canvas để so sánh ảnh khi vẽ và sau khi bấm CLEAR.</p></article><article class="card dark"><div class="tag">Lưu ảnh</div><h3>Kiểm tra phản hồi</h3><p>Khi canvas có nét, bấm SAVE và kiểm tra nội dung hộp thoại xác nhận.</p></article></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 8</span><span class="pnum">03 / 08</span></div></section>
 <section class="slide"><header class="top"><div class="kicker">03 · Kỹ thuật Appium</div><h2>Chờ canvas thay đổi sau thao tác vẽ</h2><div class="rule"></div></header><div class="content vcenter">
       <div class="grid2 code-layout">

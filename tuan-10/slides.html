@@ -300,6 +300,14 @@
   .codepanel pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .code-layout { grid-template-columns: 1.15fr 1fr; }
   .result-warn .bigpass .n { color: #b53f3c; }
+
+  .theory-guide { table-layout: fixed; }
+  .theory-guide th { font-size: 9pt; }
+  .theory-guide th:first-child { width: 22%; }
+  .theory-guide th:nth-child(2) { width: 32%; }
+  .theory-guide td { font-size: 11.4pt; line-height: 1.38; padding: .105in .13in; }
+  .theory-guide td:first-child a { color: #0b626a; text-decoration: underline; text-underline-offset: .16em; }
+  .theory-guide td code { font-size: 9.7pt; overflow-wrap: anywhere; }
 </style></head><body>
 <section class="slide cover">
       <div class="inner"><div class="badge">Tuần 10 · Báo cáo kiểm thử Android</div>
@@ -311,10 +319,22 @@
       <div class="stack"><div class="phone"><div class="screen"><img class="evidence" src="anh/chay-lai/01_products_portrait.png" alt="Màn hình Swag Labs"></div></div>
       <div class="codecard"><div class="dots"><i></i><i></i><i></i></div><code>pytest
   tuan-10/test_orientation.py -v</code></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 10</span><span class="pnum">01 / 08</span></div></section>
-<section class="slide"><header class="top"><div class="kicker">01 · Lý thuyết được giao · Nhóm A1</div><h2>Điều khiển hướng và đo bố cục Android</h2><div class="rule"></div></header><div class="content vcenter">
-      <div class="theory grid3"><article class="card "><div class="tag">7.19 · Remote WebDriver</div><h3>Yêu cầu đổi hướng và đo cửa sổ</h3><p>Gán driver.orientation, đợi bằng WebDriverWait rồi dùng get_window_size() để xác nhận chiều rộng và chiều cao đã đổi theo hướng mong đợi.</p></article><article class="card warn"><div class="tag">7.20 · WebElement</div><h3>Kiểm tra kích thước và vị trí</h3><p>size trả chiều rộng và chiều cao của phần tử. location trả tọa độ x và y. Kiểm tra lại các giá trị này khi giao diện được dựng lại theo hướng mới.</p></article><article class="card dark"><div class="tag">8.7 · Screenshot</div><h3>Lưu ảnh cho cả hai hướng</h3><p>driver.save_screenshot() chụp toàn màn hình. Chụp sau khi kích thước cửa sổ ổn định để có ảnh đối chiếu cho PRODUCTS dọc và ngang.</p></article></div>
-      <div class="callout"><b>API và thao tác trong bài</b> · orientation · get_window_size · size · location · save_screenshot · WebDriverWait</div>
-      <p class="sheet-reference">Nguồn · <a href="https://docs.google.com/spreadsheets/d/1iOs5fvOxvkHQwqh_QQYTblzJ-Vl1I9mt/edit#range=B46:F46">Phân công &amp; Output · Dòng 46</a></p></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 10</span><span class="pnum">02 / 08</span></div></section>
+<section class="slide">
+  <header class="top"><div class="kicker">01 · Selenium Python · Nhóm A1</div><h2>Xác nhận ứng dụng hiển thị sau khi xoay</h2><div class="rule"></div></header>
+  <div class="content vcenter">
+    <table class="theory-guide">
+      <thead><tr><th scope="col">Mục tài liệu</th><th scope="col">Dùng khi nào?</th><th scope="col">Dùng lệnh gì và kiểm tra gì?</th></tr></thead>
+      <tbody>
+          <tr><td><a href="https://selenium-python.readthedocs.io/api.html#remote-webdriver">7.19 · Remote WebDriver</a></td><td>Muốn xoay ngang và biết thiết bị đã thực sự đổi hướng.</td><td>Đặt <code>driver.orientation = &quot;LANDSCAPE&quot;</code>. Dùng <code>WebDriverWait</code> chờ kết quả <code>get_window_size()</code> có chiều rộng lớn hơn chiều cao.</td></tr>
+          <tr><td><a href="https://selenium-python.readthedocs.io/api.html#remote-webdriver-webelement">7.20 · WebElement</a></td><td>Cần biết một phần tử còn nằm trong vùng nhìn thấy sau khi xoay.</td><td><code>size</code> cho biết phần tử rộng và cao bao nhiêu. <code>location</code> cho biết phần tử nằm ở tọa độ nào. Đối chiếu chúng với kích thước màn hình mới.</td></tr>
+          <tr><td><a href="https://selenium-python.readthedocs.io/faq.html#how-to-take-screenshot-of-the-current-window">8.7 · Screenshot</a></td><td>Cần ảnh để so sánh bố cục màn dọc và màn ngang.</td><td>Khi giao diện đã ổn định, gọi <code>driver.save_screenshot(...)</code> để chụp toàn màn hình. Lưu hai tên file riêng để dễ đối chiếu.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout"><b>Trong demo</b> · chụp PRODUCTS ở màn dọc → xoay ngang → chờ giao diện ổn định → kiểm tra và chụp màn ngang.</div>
+    <p class="sheet-reference">Tài liệu Selenium Python · <a href="https://docs.google.com/spreadsheets/d/1iOs5fvOxvkHQwqh_QQYTblzJ-Vl1I9mt/edit#range=B46:F46">Bảng phân công A1 · Dòng 46</a>.</p>
+  </div>
+  <div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 10</span><span class="pnum">02 / 08</span></div>
+</section>
 <section class="slide"><header class="top"><div class="kicker">02 · Phạm vi kiểm thử</div><h2>Các trạng thái cần xác nhận</h2><div class="rule"></div></header><div class="content vcenter"><div class="grid3 stages"><article class="card "><div class="tag">Kích thước</div><h3>Đo cửa sổ trước và sau</h3><p>Đọc driver.get_window_size(). Màn dọc có chiều cao lớn hơn chiều rộng, màn ngang thì ngược lại.</p></article><article class="card warn"><div class="tag">Bố cục</div><h3>Kiểm tra phần tử hiển thị</h3><p>Đối chiếu size và location của phần tử với cửa sổ và lưu ảnh đối chiếu hai chế độ.</p></article><article class="card dark"><div class="tag">Trạng thái</div><h3>Đăng nhập lại khi cần</h3><p>Ứng dụng có thể trở lại màn Login khi đổi hướng. Đăng nhập lại trong cùng phiên ở hướng hiện tại.</p></article></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 10</span><span class="pnum">03 / 08</span></div></section>
 <section class="slide"><header class="top"><div class="kicker">03 · Kỹ thuật Appium</div><h2>Chờ chiều rộng lớn hơn chiều cao</h2><div class="rule"></div></header><div class="content vcenter">
       <div class="grid2 code-layout">

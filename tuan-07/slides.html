@@ -300,6 +300,14 @@
   .codepanel pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .code-layout { grid-template-columns: 1.15fr 1fr; }
   .result-warn .bigpass .n { color: #b53f3c; }
+
+  .theory-guide { table-layout: fixed; }
+  .theory-guide th { font-size: 9pt; }
+  .theory-guide th:first-child { width: 22%; }
+  .theory-guide th:nth-child(2) { width: 32%; }
+  .theory-guide td { font-size: 11.4pt; line-height: 1.38; padding: .105in .13in; }
+  .theory-guide td:first-child a { color: #0b626a; text-decoration: underline; text-underline-offset: .16em; }
+  .theory-guide td code { font-size: 9.7pt; overflow-wrap: anywhere; }
 </style></head><body>
 <section class="slide cover">
       <div class="inner"><div class="badge">Tuần 7 · Báo cáo kiểm thử Android</div>
@@ -311,10 +319,23 @@
       <div class="stack"><div class="phone"><div class="screen"><img class="evidence" src="anh/chay-lai/01_man_chi_tiet_san_pham.png" alt="Màn hình Swag Labs"></div></div>
       <div class="codecard"><div class="dots"><i></i><i></i><i></i></div><code>pytest
   tuan-07/test_product_detail.py -v</code></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">01 / 08</span></div></section>
-<section class="slide"><header class="top"><div class="kicker">01 · Lý thuyết được giao · Nhóm A1</div><h2>Điều hướng, điều kiện chờ và ngoại lệ</h2><div class="rule"></div></header><div class="content vcenter">
-      <div class="theory grid2"><article class="card "><div class="tag">3.6 · History and location</div><h3>Quay lại màn trước</h3><p>driver.back() yêu cầu hệ điều hành điều hướng ngược. Sau khi đóng trang chi tiết, chờ PRODUCTS hiển thị rồi mới đọc lại danh sách.</p></article><article class="card warn"><div class="tag">5.1 · Explicit Waits</div><h3>Chờ theo thao tác tiếp theo</h3><p>visibility_of_element_located dùng trước khi đọc text. element_to_be_clickable đợi phần tử vừa hiển thị vừa ở trạng thái enabled trước khi click.</p></article><article class="card dark"><div class="tag">7.19 · Remote WebDriver</div><h3>Cuộn đến nội dung ngoài màn hình</h3><p>Gửi mobile: scrollGesture qua execute_script để cuộn chi tiết. Dùng ANDROID_UIAUTOMATOR với UiScrollable khi cần tìm sản phẩm cụ thể.</p></article><article class="card undefined"><div class="tag">7.1 · Exceptions</div><h3>Tham chiếu hết hiệu lực</h3><p>Sau khi driver.back() đóng trang chi tiết, tham chiếu nút cũ có thể ném StaleElementReferenceException. Tìm lại phần tử trên màn hình hiện tại.</p></article></div>
-      <div class="callout"><b>API và thao tác trong bài</b> · click · text · back · WebDriverWait · mobile: scrollGesture · AppiumBy.ANDROID_UIAUTOMATOR · StaleElementReferenceException</div>
-      <p class="sheet-reference">Nguồn · <a href="https://docs.google.com/spreadsheets/d/1iOs5fvOxvkHQwqh_QQYTblzJ-Vl1I9mt/edit#range=B19:F19">Phân công &amp; Output · Dòng 19</a></p></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">02 / 08</span></div></section>
+<section class="slide">
+  <header class="top"><div class="kicker">01 · Selenium Python · Nhóm A1</div><h2>Mở chi tiết sản phẩm và quay lại</h2><div class="rule"></div></header>
+  <div class="content vcenter">
+    <table class="theory-guide">
+      <thead><tr><th scope="col">Mục tài liệu</th><th scope="col">Dùng khi nào?</th><th scope="col">Dùng lệnh gì và kiểm tra gì?</th></tr></thead>
+      <tbody>
+          <tr><td><a href="https://selenium-python.readthedocs.io/navigating.html#navigation-history-and-location">3.6 · History and location</a></td><td>Đang ở trang chi tiết và muốn về màn trước.</td><td>Gọi <code>driver.back()</code>. Khi danh sách PRODUCTS hiện lại, kiểm tra ứng dụng đã quay đúng màn.</td></tr>
+          <tr><td><a href="https://selenium-python.readthedocs.io/waits.html#explicit-waits">5.1 · Explicit Waits</a></td><td>Vừa chuyển màn hoặc vừa cuộn. Phần tử có thể chưa sẵn sàng.</td><td>Dùng <code>WebDriverWait(...).until(...)</code>. Chờ tên và giá hiển thị trước khi đọc. Chờ ADD TO CART bấm được trước khi <code>click()</code>.</td></tr>
+          <tr><td><a href="https://selenium-python.readthedocs.io/api.html#remote-webdriver">7.19 · Remote WebDriver</a></td><td>Nút ADD TO CART nằm dưới ảnh, ngoài vùng nhìn thấy.</td><td>Gửi <code>mobile: scrollGesture</code> qua phiên Appium để cuộn. Muốn tìm đúng sản phẩm cuối, dùng <code>UiScrollable</code> với <code>ANDROID_UIAUTOMATOR</code>.</td></tr>
+          <tr><td><a href="https://selenium-python.readthedocs.io/api.html#exceptions">7.1 · Exceptions</a></td><td>Đã đóng trang chi tiết nhưng bài test vẫn giữ tham chiếu nút của trang đó.</td><td>Tham chiếu cũ có thể báo <code>StaleElementReferenceException</code>. Bài test xác nhận có lỗi này. Khi cần thao tác tiếp, tìm lại phần tử trên màn hiện tại.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout"><b>Trong demo</b> · mở Backpack → kiểm tra tên và giá → cuộn để thấy ADD TO CART → quay về PRODUCTS.</div>
+    <p class="sheet-reference">Tài liệu Selenium Python · <a href="https://docs.google.com/spreadsheets/d/1iOs5fvOxvkHQwqh_QQYTblzJ-Vl1I9mt/edit#range=B19:F19">Bảng phân công A1 · Dòng 19</a>.</p>
+  </div>
+  <div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">02 / 08</span></div>
+</section>
 <section class="slide"><header class="top"><div class="kicker">02 · Phạm vi kiểm thử</div><h2>Các trạng thái cần xác nhận</h2><div class="rule"></div></header><div class="content vcenter"><div class="grid3 stages"><article class="card "><div class="tag">Điều hướng</div><h3>Từ danh sách đến chi tiết</h3><p>Đọc tên và giá trên thẻ sản phẩm, mở chi tiết rồi chờ vùng nội dung xuất hiện.</p></article><article class="card warn"><div class="tag">Đối chiếu</div><h3>Tên và giá phải khớp</h3><p>So sánh dữ liệu đã đọc từ PRODUCTS với thông tin trên trang chi tiết.</p></article><article class="card dark"><div class="tag">Quay lại</div><h3>Về màn hình PRODUCTS</h3><p>Gọi driver.back() và chờ danh sách hiển thị trước khi thực hiện bước tiếp theo.</p></article></div></div><div class="foot"><span><b>Nhóm A1</b> · KTPM Class 6 · Tuần 7</span><span class="pnum">03 / 08</span></div></section>
 <section class="slide"><header class="top"><div class="kicker">03 · Kỹ thuật Appium</div><h2>Chờ danh sách sau khi quay lại</h2><div class="rule"></div></header><div class="content vcenter">
       <div class="grid2 code-layout">
