@@ -61,7 +61,10 @@ dùng **Appium + UiAutomator2**, viết bằng **Python + pytest**, tổ chức 
 │  └─ anh/                         # ảnh màn hình sắp xếp & kết quả pytest 4/4 PASSED
 ├─ tuan-07/
 │  ├─ test_product_detail.py       # 4 test case Chi tiết sản phẩm & quay lại (3.6, 5.1, 7.19, 7.1)
+│  ├─ conftest.py                  # tùy biến tiêu đề, tóm tắt và cột mô tả cho tuan-07/report.html
+│  ├─ report.html                  # báo cáo HTML tự chứa riêng cho tuần 7 (4/4 PASSED)
 │  ├─ testcases.md                 # mô tả 4 test case Chi tiết sản phẩm
+│  ├─ slides.pdf / slides.pptx     # slide trình bày tuần 7
 │  ├─ notes.md                     # thí nghiệm có/không wait & ghi chú tuần 7
 │  └─ anh/                         # ảnh chi tiết sản phẩm, cuộn, sản phẩm cuối & pytest 4/4 PASSED
 ├─ tuan-08/
@@ -270,7 +273,7 @@ Các file `tuan-06/slides.html`, `tuan-11/slides.html` và `tuan-11/bao_cao_cuoi
 - Tuần 4: [`tuan-04/notes.md`](tuan-04/notes.md)
 - Tuần 5: [`tuan-05/testcases.md`](tuan-05/testcases.md) · [`tuan-05/notes.md`](tuan-05/notes.md)
 - Tuần 6: [`tuan-06/testcases.md`](tuan-06/testcases.md) · [`tuan-06/notes.md`](tuan-06/notes.md) · [`tuan-06/slides.pdf`](tuan-06/slides.pdf)
-- Tuần 7: [`tuan-07/testcases.md`](tuan-07/testcases.md) · [`tuan-07/notes.md`](tuan-07/notes.md)
+- Tuần 7: [`tuan-07/testcases.md`](tuan-07/testcases.md) · [`tuan-07/notes.md`](tuan-07/notes.md) · [`tuan-07/report.html`](tuan-07/report.html) · [`tuan-07/slides.pdf`](tuan-07/slides.pdf)
 - Tuần 8: [`tuan-08/testcases.md`](tuan-08/testcases.md) · [`tuan-08/notes.md`](tuan-08/notes.md) · [`tuan-08/report.html`](tuan-08/report.html)
 - Tuần 9: [`tuan-09/testcases.md`](tuan-09/testcases.md) · [`tuan-09/run_log.md`](tuan-09/run_log.md) · [`tuan-09/video.md`](tuan-09/video.md) · [`tuan-09/notes.md`](tuan-09/notes.md)
 - Tuần 10: [`tuan-10/testcases.md`](tuan-10/testcases.md) · [`tuan-10/notes.md`](tuan-10/notes.md)

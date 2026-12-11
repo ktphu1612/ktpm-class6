@@ -47,7 +47,8 @@ tuan-07/test_product_detail.py::test_phan_tu_cu_nem_stale_element_va_tim_san_pha
 4 passed in 83.36s (0:01:23)
 ```
 
-Ảnh minh chứng trong `tuan-07/anh/`:
+- Báo cáo HTML tự chứa riêng cho tuần 7: `tuan-07/report.html` (4/4 PASSED, xuất qua `python tuan-07/test_product_detail.py` hoặc `pytest tuan-07/test_product_detail.py --html=tuan-07/report.html --self-contained-html -v`, có tùy biến tiêu đề và cột mô tả test case trong `tuan-07/conftest.py`).
+- Ảnh minh chứng trong `tuan-07/anh/`:
 - `01_man_chi_tiet_san_pham.png`
 - `02_chi_tiet_cuon_va_them_gio.png`
 - `03_chi_tiet_san_pham_cuoi.png`

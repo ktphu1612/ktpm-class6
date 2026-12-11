@@ -86,15 +86,19 @@
 - **Kết quả mong đợi:** Cả 2 ngoại lệ (`StaleElementReferenceException` và `TimeoutException`) được bắt và kiểm chứng chính xác bằng `pytest.raises`.
 - **Hàm tự động:** `test_phan_tu_cu_nem_stale_element_va_tim_san_pham_sai`
 
-## 5. Cách chạy
+## 5. Cách chạy & xuất báo cáo HTML
 
 ```powershell
-pytest tuan-07/test_product_detail.py -v
+# Chạy bằng pytest và xuất báo cáo HTML riêng cho tuần 7
+pytest tuan-07/test_product_detail.py --html=tuan-07/report.html --self-contained-html -v
+
+# Hoặc chạy trực tiếp bằng Python (tự động gọi pytest và xuất tuan-07/report.html)
+python tuan-07/test_product_detail.py
 ```
 
 ## 6. Ghi chú kiểm chứng
 
-- Chạy thực tế trên emulator `Pixel_7` (`emulator-5554`) + Appium `3.8.0`: **4/4 PASSED trong 83.36 giây**.
+- Chạy thực tế trên emulator `Pixel_7` (`emulator-5554`) + Appium `3.8.0`: **4/4 PASSED**, báo cáo HTML tự chứa lưu tại `tuan-07/report.html` (kèm tiêu đề tiếng Việt, thông tin nhóm và cột mô tả từng test case cấu hình ở `tuan-07/conftest.py`).
 - Ảnh minh chứng trong `tuan-07/anh/`:
   - `01_man_chi_tiet_san_pham.png`
   - `02_chi_tiet_cuon_va_them_gio.png`

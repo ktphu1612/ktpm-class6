@@ -15,6 +15,11 @@ Mục tài liệu selenium-python áp dụng:
 
 Cách chạy (từ thư mục gốc của kho mã):
     pytest tuan-07/test_product_detail.py -v
+
+Cách chạy và xuất báo cáo HTML riêng cho tuần 7 (tuan-07/report.html):
+    pytest tuan-07/test_product_detail.py --html=tuan-07/report.html --self-contained-html -v
+    # hoặc chạy trực tiếp bằng Python (tự động gọi pytest và xuất tuan-07/report.html):
+    python tuan-07/test_product_detail.py
 """
 
 import os
@@ -28,11 +33,12 @@ from selenium.common.exceptions import StaleElementReferenceException, TimeoutEx
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
-APPIUM_SERVER = "http://127.0.0.1:4723"
-DEVICE_NAME = "emulator-5554"
+APPIUM_SERVER = os.environ.get("APPIUM_SERVER", "http://127.0.0.1:4723")
+DEVICE_NAME = os.environ.get("DEVICE_NAME", "emulator-5554")
 TEN_DANG_NHAP = "standard_user"
 MAT_KHAU = "secret_sauce"
 THU_MUC_ANH = Path(__file__).resolve().parent / "anh"
+FILE_BAO_CAO = Path(__file__).resolve().parent / "report.html"
 
 
 def tao_driver():
@@ -318,3 +324,20 @@ def test_phan_tu_cu_nem_stale_element_va_tim_san_pham_sai():
     finally:
         dang_xuat(driver)
         dong_app(driver)
+
+
+def chay_va_xuat_bao_cao():
+    """Chạy toàn bộ 4 test case tuần 7 và tự động xuất báo cáo HTML tại tuan-07/report.html."""
+    duong_dan_file = str(Path(__file__).resolve())
+    return pytest.main(
+        [
+            duong_dan_file,
+            "-v",
+            f"--html={FILE_BAO_CAO}",
+            "--self-contained-html",
+        ]
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit(chay_va_xuat_bao_cao())
