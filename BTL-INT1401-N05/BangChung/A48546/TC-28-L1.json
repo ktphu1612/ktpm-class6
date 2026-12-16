@@ -1,0 +1,1 @@
+{"code": "TC-28", "time": "2026-12-17T00:44:22", "actual": "Tên tự điền 'alice@example.com (locked out)'; vẫn ở Login=True; lỗi=['Sorry this user has been locked out.']", "passed": true, "image": "anh/TC-28-L1.png"}
