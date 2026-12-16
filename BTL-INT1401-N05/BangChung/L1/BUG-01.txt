@@ -1,0 +1,67 @@
+--------- beginning of crash
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: FATAL EXCEPTION: main
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: Process: com.saucelabs.mydemoapp.android, PID: 3647
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: com.google.android.gms.tasks.RuntimeExecutionException: com.google.android.gms.common.api.ApiException: 17: API: LocationServices.API is not available on this device. Connection failed with: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at com.google.android.gms.tasks.zzu.getResult(com.google.android.gms:play-services-tasks@@17.2.0:15)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at com.saucelabs.mydemoapp.android.view.fragments.LocationFragment.lambda$getLastLocation$0$LocationFragment(LocationFragment.java:97)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at com.saucelabs.mydemoapp.android.view.fragments.LocationFragment$$ExternalSyntheticLambda0.onComplete(Unknown Source:2)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at com.google.android.gms.tasks.zzj.run(com.google.android.gms:play-services-tasks@@17.2.0:4)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: Caused by: com.google.android.gms.common.api.ApiException: 17: API: LocationServices.API is not available on this device. Connection failed with: ConnectionResult{statusCode=SERVICE_INVALID, resolution=null, message=null}
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at com.google.android.gms.common.internal.ApiExceptionUtil.fromStatus(com.google.android.gms:play-services-base@@17.5.0:4)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at com.google.android.gms.common.api.internal.ApiExceptionMapper.getException(com.google.android.gms:play-services-base@@17.5.0:2)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at com.google.android.gms.common.api.internal.zah.zaa(com.google.android.gms:play-services-base@@17.5.0:18)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at com.google.android.gms.common.api.internal.GoogleApiManager$zaa.zaa(com.google.android.gms:play-services-base@@17.5.0:212)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at com.google.android.gms.common.api.internal.GoogleApiManager$zaa.zaa(com.google.android.gms:play-services-base@@17.5.0:218)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at com.google.android.gms.common.api.internal.GoogleApiManager$zaa.zaa(com.google.android.gms:play-services-base@@17.5.0:340)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at com.google.android.gms.common.api.internal.GoogleApiManager.handleMessage(com.google.android.gms:play-services-base@@17.5.0:179)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:102)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-16 13:18:44.088  3647  3647 E AndroidRuntime: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: FATAL EXCEPTION: main
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: Process: com.saucelabs.mydemoapp.android, PID: 4171
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{com.saucelabs.mydemoapp.android/com.saucelabs.mydemoapp.android.view.activities.MainActivity}: androidx.fragment.app.Fragment$InstantiationException: Unable to instantiate fragment com.saucelabs.mydemoapp.android.view.fragments.ProductCatalogFragment: could not find Fragment constructor
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3782)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3922)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:139)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:96)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: Caused by: androidx.fragment.app.Fragment$InstantiationException: Unable to instantiate fragment com.saucelabs.mydemoapp.android.view.fragments.ProductCatalogFragment: could not find Fragment constructor
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at androidx.fragment.app.Fragment.instantiate(Fragment.java:628)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at androidx.fragment.app.FragmentContainer.instantiate(FragmentContainer.java:57)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at androidx.fragment.app.FragmentManager$3.instantiate(FragmentManager.java:483)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at androidx.fragment.app.FragmentStateManager.<init>(FragmentStateManager.java:85)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at androidx.fragment.app.FragmentManager.restoreSaveState(FragmentManager.java:2728)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at androidx.fragment.app.FragmentController.restoreSaveState(FragmentController.java:198)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at androidx.fragment.app.FragmentActivity$2.onContextAvailable(FragmentActivity.java:149)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at androidx.activity.contextaware.ContextAwareHelper.dispatchOnContextAvailable(ContextAwareHelper.java:99)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at androidx.activity.ComponentActivity.onCreate(ComponentActivity.java:322)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at androidx.fragment.app.FragmentActivity.onCreate(FragmentActivity.java:273)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at com.saucelabs.mydemoapp.android.utils.base.BaseActivity.onCreate(BaseActivity.java:46)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at com.saucelabs.mydemoapp.android.view.activities.MainActivity.onCreate(MainActivity.java:105)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8595)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8573)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1456)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3764)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	... 12 more
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: Caused by: java.lang.NoSuchMethodException: com.saucelabs.mydemoapp.android.view.fragments.ProductCatalogFragment.<init> []
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at java.lang.Class.getConstructor0(Class.java:3325)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at java.lang.Class.getConstructor(Class.java:2485)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	at androidx.fragment.app.Fragment.instantiate(Fragment.java:613)
+12-16 13:18:46.973  4171  4171 E AndroidRuntime: 	... 27 more
