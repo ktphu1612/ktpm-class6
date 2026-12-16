@@ -1,0 +1,9 @@
+{
+  "code": "TC-61",
+  "time": "2026-12-17T00:57:52",
+  "actual": "Bị chặn: cần AVD Android 14 Google APIs; API=35; emulator=; Google Play Services=present",
+  "passed": false,
+  "screenshot": "BangChung/A49047/TC-61-L1.png",
+  "blocked": true,
+  "environment": "API=35; emulator=; Google Play Services=present"
+}

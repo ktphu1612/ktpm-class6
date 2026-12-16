@@ -1,0 +1,13 @@
+{
+  "code": "TC-63",
+  "time": "2026-12-17T01:22:52",
+  "actual": "Bị chặn: quyền vị trí bị khóa cố định (android.permission.ACCESS_FINE_LOCATION, android.permission.ACCESS_COARSE_LOCATION)",
+  "passed": false,
+  "screenshot": "BangChung/A49047/TC-63-L1.png",
+  "blocked": true,
+  "reason": "USER_FIXED",
+  "fixed_permissions": [
+    "android.permission.ACCESS_FINE_LOCATION",
+    "android.permission.ACCESS_COARSE_LOCATION"
+  ]
+}
