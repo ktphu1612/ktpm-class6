@@ -1,0 +1,3 @@
+# my-demo-app-android
+
+*My Demo App* is a demo app built by Sauce Labs to showcase the mobile device cloud, Backtrace Error Reporting, Sauce Mobile Beta, and related products.
