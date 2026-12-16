@@ -17,6 +17,14 @@ Nguyễn Vũ Khanh (A48376) phụ trách giỏ hàng và khung tích hợp. Bả
 
 Mở Dashboard.html tại máy để xem số liệu L1. Sheet 12 là ảnh chụp số liệu của lượt này. Khi ghép ca hoặc thay lượt, cập nhật lại các chỉ số, ghi chú, ma trận và báo cáo. Thời gian đo ở giỏ bao gồm lệnh Appium và đọc giao diện. Ba ngưỡng là đề xuất nội bộ, chưa phải cam kết của nhà cung cấp.
 
+## Kiểm thử trên GitHub
+
+Tạo nhánh từ bản mới nhất đã có workflow N05 rồi mở Pull Request. GitHub chạy bộ pytest trong `kichban_tu_dong` khi mở PR, mở lại, chuyển sang chờ duyệt hoặc đẩy thêm commit. Lần chạy mới thay thế lần đang chạy trên cùng PR. Các file Excel và Word vẫn cần người rà soát nội dung.
+
+Mở **Checks → N05 Android 14 → android** để xem từng bước. Trong **Actions**, mở lần chạy tương ứng để tải **N05-API34**. Giải nén và mở `index.html` để xem báo cáo pytest. Kết quả Allure nằm trong `report`. Nếu chưa đến bước pytest, xem log của bước bị lỗi.
+
+Sau khi merge vào `main`, GitHub chạy lại kiểm thử. Nếu đạt, artifact **N05-main** kèm mã commit chứa bản ZIP của thư mục BTL và workflow. Nhóm vẫn duyệt và merge thủ công.
+
 ## Chia phần thực hiện
 
 Mở đúng bản Excel mang mã sinh viên trong ThanhVien. Mỗi bản sử dụng 18 tab của mẫu lớp. Các tiêu đề ca là gợi ý. Người phụ trách tự xác minh yêu cầu, phân tích dữ liệu, viết các bước và kết quả mong đợi trước khi chạy. Không ghi đè bản tổng hợp khi nhiều người cùng làm.
