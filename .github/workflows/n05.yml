@@ -4,7 +4,7 @@ on:
   pull_request:
     paths: ['BTL-INT1401-N05/kichban_tu_dong/**', '.github/workflows/n05.yml']
   push:
-    branches: [main, 'codex/btl-n05-cart-tests']
+    branches: [main, 'feature/cart-tests']
     paths: ['BTL-INT1401-N05/kichban_tu_dong/**', '.github/workflows/n05.yml']
 permissions:
   contents: read
