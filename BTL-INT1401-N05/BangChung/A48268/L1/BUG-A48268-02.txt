@@ -1,0 +1,26 @@
+=== BÁO CÁO LỖI: BUG-A48268-02 ===
+Người phát hiện : Đinh Văn Thanh (A48268) - Nhóm N05 (INT1401)
+Hệ thống        : Sauce Labs My Demo App Android 2.3.0 (27)
+SHA-256 APK     : bd3a3d6f2d50e076b2701ed2cc6a0ca82157b40a7033cf5be9f5d084b6591ec8
+Môi trường      : Test • Android 11 API 30 • google_apis x86 • 1080 × 2340
+Yêu cầu liên quan: YC-27 (Thanh toán thẻ)
+Mức nghiêm trọng: Trung bình | Độ ưu tiên: Trung bình
+Trạng thái      : Mới (đã báo lỗi, sẵn sàng tạo ticket Bug trên Jira)
+
+--- Lượt chạy L1 (TC-69) ---
+Thời điểm       : 2026-12-16T21:54:25
+Thời lượng      : 20.932 s
+Đầu vào         : Name='Dinh Van Thanh', Card='4111111111111111', Expiration='1230' (12/30), CVV='12' (2 chữ số)
+Quan sát thực tế: Nhập CVV 2 chữ số '12', mở Review your order=True
+Ảnh bằng chứng  : anh/TC-69-L1.png · anh/BUG-A48268-02.png
+
+--- Đối chiếu mã nguồn & Layout (v2.3.0) ---
+1) app/src/main/res/layout/fragment_checkout.xml:
+   EditText securityCodeET có android:inputType="number" và android:maxLength="3" (chặn biên trên >3 ký tự ở TC-66).
+2) app/src/main/java/com/saucelabs/mydemoapp/android/view/fragments/CheckoutFragment.java (dòng 395–407):
+   if (binding.securityCodeET.getText().toString().trim().length() == 0) {
+       binding.securityCodeIV.setVisibility(View.VISIBLE);
+       binding.securityCodeErrorTV.setVisibility(View.VISIBLE);
+       ...
+   }
+   -> Chỉ kiểm tra rỗng (length == 0), không kiểm tra độ dài tối thiểu 3 chữ số (length < 3), nên mã CVV 2 chữ số ('12') vẫn vượt qua và mở Review your order.
