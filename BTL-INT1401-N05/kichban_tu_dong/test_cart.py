@@ -51,98 +51,119 @@ class Cart:
     def record(self, index, start, actual, ok):
         code = f"TC-{index:02}"
         elapsed = round(time.monotonic() - start, 3)
-        assert self.d.save_screenshot(str(OUT / (code + ".png")))
+        if not self.d.save_screenshot(str(OUT / (code + ".png"))):
+            raise OSError(f"Không lưu được ảnh {code}")
         row = dict(code=code, time=datetime.now().isoformat(timespec="seconds"),
                    seconds=elapsed, actual=actual, passed=ok)
         (OUT / (code + ".json")).write_text(json.dumps(row, ensure_ascii=False), encoding="utf8")
-        assert ok, actual
+        return row
 
-    def verify(self, index, start, n):
+    def snapshot(self, index, start, n):
         self.wait.until(lambda d: self.at("noTV").text == str(n))
         name, qty, badge, items, unit, price = [
             self.at(k).text for k in ("titleTV", "noTV", "cartTV", "itemsTV", "priceTV", "totalPriceTV")]
         total = Decimal(price.replace("$", "").strip())
         ok = (name == "Sauce Labs Backpack" and qty == badge == items.split()[0] == str(n)
               and unit.replace(" ", "") == "$29.99" and total == Decimal("29.99") * n)
-        self.record(index, start, f"{name} × {qty}, huy hiệu {badge}, {items}, {price}", ok)
+        return self.record(index, start, f"{name} × {qty}, huy hiệu {badge}, {items}, {price}", ok)
+
+    def prepare(self):
+        self.at("productRV")
+        if self.d.find_elements(By.ID, PKG + ":id/cartTV"):
+            pytest.fail("Giỏ phải trống trước khi chạy")
+        if self.at("titleTV").text != "Sauce Labs Backpack":
+            pytest.fail("Cần danh mục A–Z với Backpack ở đầu")
+
+    def scroll(self, percent=0.8):
+        self.d.execute_script("mobile: swipeGesture", {
+            "left": 80, "top": 300, "width": 550, "height": 900, "direction": "up", "percent": percent})
+
+    def form(self, fields):
+        for key, value in fields.items():
+            self.at(key).send_keys(value)
+            if self.d.is_keyboard_shown():
+                self.d.hide_keyboard()
+        self.scroll()
+        self.tap("paymentBtn")
 
 
 @pytest.mark.parametrize("case", range(1, 9))
 def test_cart(driver, case):
-    # Arrange: chỉ chạy trên máy thử riêng, bắt đầu từ Products, giỏ trống.
+    # Arrange
     c = Cart(driver)
     color, n, change = CASES[case - 1]
-    c.at("productRV")
-    assert not driver.find_elements(By.ID, PKG + ":id/cartTV"), "Giỏ phải trống trước khi chạy"
-    assert c.at("titleTV").text == "Sauce Labs Backpack"
+    c.prepare()
+
+    # Act
+    # Ghi lại từng trạng thái trước khi thao tác tiếp theo thay đổi giỏ.
     start = time.monotonic()
-    # Act / Assert: thêm sản phẩm và đối chiếu ba vị trí hiển thị số lượng.
     c.tap("productIV")
-    driver.execute_script("mobile: swipeGesture", {
-        "left": 80, "top": 300, "width": 550, "height": 900, "direction": "up", "percent": 0.85})
+    c.scroll(0.85)
     c.wait.until(lambda d: d.find_element(By.ACCESSIBILITY_ID, color + " color")).click()
     c.quantity(n - 1)
     c.tap("cartBt")
     c.at("cartTV")
     c.tap("cartRL")
-    c.verify(case, start, n)
+    added = c.snapshot(case, start, n)
 
-    # Act / Assert: đổi số lượng, tính tiền bằng số thập phân.
     start = time.monotonic()
     c.quantity(change)
-    c.verify(case + 8, start, n + change)
+    updated = c.snapshot(case + 8, start, n + change)
 
-    # Act / Assert: xóa cả dòng và quay lại danh mục.
     start = time.monotonic()
     c.tap("removeBt")
     title = c.at("noItemTitleTV").text
     button = c.at("shoppingBt").text
     empty = not driver.find_elements(By.ID, PKG + ":id/cartTV")
-    c.record(case + 16, start, f"{title}, {button}, ẩn huy hiệu = {empty}",
-             empty and title == "No Items" and button == "Go Shopping")
+    removed = c.record(case + 16, start, f"{title}, {button}, ẩn huy hiệu = {empty}",
+                       empty and title == "No Items" and button == "Go Shopping")
     c.tap("shoppingBt")
-    assert c.at("productTV").text == "Products"
+    catalog = c.at("productTV").text
+
+    # Assert
+    for result in (added, updated, removed):
+        assert result["passed"], f"{result['code']} • {result['actual']}"
+    assert catalog == "Products"
 
 
 def test_checkout(driver):
     """Luồng demo dùng dữ liệu thử của ứng dụng Sauce Labs."""
+    # Arrange
     c = Cart(driver)
+    c.prepare()
+    address = dict(fullNameET="Nhom Nam", address1ET="12 Demo", cityET="Hanoi",
+                   zipET="10000", countryET="Vietnam")
+    card = dict(nameET="Nhom Nam", cardNumberET="4111111111111111",
+                expirationDateET="1230", securityCodeET="123")
 
-    def scroll():
-        driver.execute_script("mobile: swipeGesture", {
-            "left": 80, "top": 300, "width": 550, "height": 900, "direction": "up", "percent": 0.8})
-
-    def form(fields):
-        for key, value in fields.items():
-            c.at(key).send_keys(value)
-            if driver.is_keyboard_shown():
-                driver.hide_keyboard()
-        scroll()
-        c.tap("paymentBtn")
-
-    c.at("productRV")
-    assert not driver.find_elements(By.ID, PKG + ":id/cartTV")
+    # Act
     c.tap("menuIV")
     c.wait.until(lambda d: d.find_element(By.XPATH, '//*[@text="Log In"]')).click()
     c.tap("username1TV")
     c.tap("loginBtn")
     c.at("productRV")
-    assert c.at("titleTV").text == "Sauce Labs Backpack"
+    product = c.at("titleTV").text
     c.tap("productIV")
-    scroll()
+    c.scroll()
     c.tap("cartBt")
     c.at("cartTV")
     c.tap("cartRL")
-    assert c.at("titleTV").text == "Sauce Labs Backpack"
-    assert c.at("noTV").text == "1"
-    assert c.at("totalPriceTV").text.replace(" ", "") == "$29.99"
+    cart_product = c.at("titleTV").text
+    quantity = c.at("noTV").text
+    subtotal = c.at("totalPriceTV").text.replace(" ", "")
     c.tap("cartBt")
-    form(dict(fullNameET="Nhom Nam", address1ET="12 Demo", cityET="Hanoi",
-              zipET="10000", countryET="Vietnam"))
-    form(dict(nameET="Nhom Nam", cardNumberET="4111111111111111",
-              expirationDateET="1230", securityCodeET="123"))
-    assert c.at("totalAmountTV").text.replace(" ", "") == "$35.98"
-    driver.save_screenshot(str(OUT / "review.png"))
+    c.form(address)
+    c.form(card)
+    total = c.at("totalAmountTV").text.replace(" ", "")
+    review_saved = driver.save_screenshot(str(OUT / "review.png"))
     c.tap("paymentBtn")
-    assert c.at("completeTV").text == "Checkout Complete"
-    driver.save_screenshot(str(OUT / "complete.png"))
+    confirmation = c.at("completeTV").text
+    complete_saved = driver.save_screenshot(str(OUT / "complete.png"))
+
+    # Assert
+    assert product == cart_product == "Sauce Labs Backpack"
+    assert quantity == "1"
+    assert subtotal == "$29.99"
+    assert total == "$35.98"
+    assert confirmation == "Checkout Complete"
+    assert review_saved and complete_saved

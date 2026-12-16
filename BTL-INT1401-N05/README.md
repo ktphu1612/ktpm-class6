@@ -11,7 +11,7 @@ Nguyễn Vũ Khanh (A48376) phụ trách giỏ hàng và khung tích hợp. Bả
 |---|---|
 | TC-01–08 thêm hàng, TC-09–16 đổi số lượng, TC-17–24 xóa hàng | [8 bộ dữ liệu, mỗi bộ 3 điểm kiểm tra](BangChung/L1/kq.xml). Đạt 24/24. |
 | TC-25 đăng nhập và đặt đơn mô phỏng | [Xem đơn](BangChung/Demo/review.png) · [Hoàn tất](anh/TC-25-L1.png). Một Backpack giá 29,99 USD cộng 5,99 USD vận chuyển. |
-| TC-26 cấp quyền vị trí khi thiếu GMS | [Ảnh ứng dụng dừng](anh/TC-26-L1.png) · [Log BUG-01](BangChung/L1/BUG-01.txt). Chưa tạo Jira. |
+| TC-26 cấp quyền vị trí khi thiếu GMS | [Ảnh ứng dụng dừng](anh/TC-26-L1.png) · [Log BUG-01](BangChung/L1/BUG-01.txt). BUG-01 chờ xác nhận YC-36. Chưa tạo Jira. |
 | Lặp cùng phiên bản | [9/9 bài pytest](BangChung/kiemtra.xml). Quá trình lặp trên cùng APK không thay thế L2 sau sửa. |
 | GitHub Actions | [Lần chạy 49734764910](https://github.com/ktphu1612/ktpm-class6/actions/runs/49734764910) thành công. Tải N05-API34 trong Artifacts để xem HTML, Allure, JUnit, ảnh và log. |
 
@@ -24,6 +24,29 @@ Tạo nhánh từ bản mới nhất đã có workflow N05 rồi mở Pull Reque
 Mở **Checks → N05 Android 14 → android** để xem từng bước. Trong **Actions**, mở lần chạy tương ứng để tải **N05-API34**. Giải nén và mở `index.html` để xem báo cáo pytest. Kết quả Allure nằm trong `report`. Nếu chưa đến bước pytest, xem log của bước bị lỗi.
 
 Sau khi merge vào `main`, GitHub chạy lại kiểm thử. Nếu đạt, artifact **N05-main** kèm mã commit chứa bản ZIP của thư mục BTL và workflow. Nhóm vẫn duyệt và merge thủ công.
+
+## Kiểm tra trước khi gửi PR
+
+- **Sheet 03.** Ghi nguồn, phiên bản và cách kiểm chứng từng yêu cầu. Nếu là “Phỏng đoán”, hỏi cô hoặc chủ hệ thống. Ghi lại câu trả lời, ngày, nguồn và cập nhật mức tin cậy phù hợp trước khi kết luận lỗi. Việc tái hiện triệu chứng không tự chứng minh hành vi mong đợi.
+- **Ví dụ TC-26.** Trên AVD thiếu GMS, log ghi ứng dụng dừng. YC-36 chưa được duyệt nên để trống kết luận ở sheet 10, giải thích ở cột L và dùng dấu “—” ở sheet 14. BUG-01 giữ mã để truy vết, tạm hoãn phân loại. L1 có 25 ca đạt, 1 ca chờ kết luận trong 26 ca đã chạy. Chỉ tính lỗi đã xác nhận khi tổng hợp chỉ số.
+- **Sheet 06 và 07A.** Thử cả dữ liệu hợp lệ, không hợp lệ và biên có căn cứ. Ví dụ tài khoản khóa, URL sai, trường bắt buộc trống, danh sách ở phần tử đầu và cuối. Nếu có giới hạn n, thử n−1, n, n+1 khi thao tác được. Nếu không có biên số thì ghi rõ lý do và kiểm tra chuyển trạng thái. Có thể bổ sung dữ liệu cho ca hiện có, ghi kết quả từng biến thể riêng.
+- **Mẫu 3A.** Xem [test_cart.py](kichban_tu_dong/test_cart.py). Mỗi bài KBA-10 đến KBA-13 có ba khối riêng. `# Arrange` chuẩn bị trạng thái và dữ liệu. `# Act` thao tác và lưu giá trị hoặc ảnh trước khi đổi màn hình. `# Assert` đối chiếu các giá trị đã lưu với kỳ vọng.
+- **Dung lượng.** Tại bản tổng L1, sheet 08 còn 20 dòng nhập (17–36), sheet 09 còn 15 dòng (17–31). Mỗi bạn dùng 3 mã DL và 3 bước. Mỗi bộ dữ liệu có thể ghi nhiều biến thể, mỗi bước có thể tham chiếu nhiều TC. Khi cần thêm dòng, thống nhất với người ghép trước khi mở rộng bảng, sao chép đúng định dạng và kiểm tra vùng công thức, danh sách chọn, ghi chú.
+
+| Thành viên | DL và bước | Dòng ghép trong sheet 08 và 09 | Kịch bản | Mã sự cố tạm đầu tiên |
+|---|---|---|---|---|
+| Phú | DL-11–13, bước 11–13 | 17–19 | KBA-10 | BUG-A48546-01 |
+| Minh | DL-14–16, bước 14–16 | 20–22 | KBA-11 | BUG-A48942-01 |
+| Thanh | DL-17–19, bước 17–19 | 23–25 | KBA-12 | BUG-A48268-01 |
+| Việt | DL-20–22, bước 20–22 | 26–28 | KBA-13 | BUG-A49047-01 |
+
+## Từ sự cố đến Jira
+
+1. Trên nhánh cá nhân, dùng `BUG-<MSSV>-<số thứ tự>` tăng từ 01. Tìm theo triệu chứng, phiên bản, TC và YC trước khi tạo mã mới. Nếu đã có sự cố, bổ sung bằng chứng vào mã cũ.
+2. Sheet 11 ghi điều kiện ở I, bước tái hiện ở J, quan sát thực tế ở K, kỳ vọng và căn cứ ở L, đường dẫn bằng chứng ở P. Hậu điều kiện dọn dữ liệu thuộc sheet 07A cột K. Giữ ảnh lượt chạy `anh/TC-xx-L1.png` và thêm ảnh `anh/BUG-A48546-01.png` theo mã tạm.
+3. Khi ghép, người tổng hợp giữ BUG-01, cấp số chung tiếp theo từ BUG-02 cho sự cố mới và ghi bảng đối chiếu mã tạm → mã chung trong PR. Đổi tên ảnh theo mã chung và cập nhật sheet 10, 11, 14, báo cáo cùng mọi liên kết. Ví dụ [anh/BUG-01.png](anh/BUG-01.png).
+4. Khi nhóm mở Jira, người phụ trách kiểm tra trùng và tạo một ticket cho mỗi lỗi đã xác nhận trên board chung. Ghi mã BUG, YC, TC, bản APK, môi trường, bước, thực tế, kỳ vọng và ảnh. Với automation, đính kèm URL lần chạy Actions và tên artifact sau khi kiểm tra dữ liệu nhạy cảm. Lưu khóa và URL Jira tại cột T sheet 11.
+5. Khi có bản sửa, kiểm thử lại đúng ca và chạy hồi quy. Ghi L2, ngày sửa, ảnh và kết quả vào sheet 10–11 trước khi đóng hoặc mở lại ticket. Workflow hiện tại chỉ xuất báo cáo, không tự tạo Jira.
 
 ## Chia phần thực hiện
 
