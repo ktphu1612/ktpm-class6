@@ -8,16 +8,17 @@ from datetime import datetime
 from pathlib import Path
 
 import pytest
-from appium import webdriver
-from appium.options.android import UiAutomator2Options
 from appium.webdriver.common.appiumby import AppiumBy as By
-from selenium.common.exceptions import NoSuchElementException, TimeoutException
+from selenium.common.exceptions import (
+    NoSuchElementException,
+    StaleElementReferenceException,
+    TimeoutException,
+)
 from selenium.webdriver.support.ui import WebDriverWait
 
 
 PKG = "com.saucelabs.mydemoapp.android"
 OUT = Path(os.getenv("EVIDENCE_DIR", "BangChung/A49047"))
-APP_URL = os.getenv("APPIUM_URL", "http://127.0.0.1:4731")
 LOCATION_PERMISSIONS = (
     "android.permission.ACCESS_FINE_LOCATION",
     "android.permission.ACCESS_COARSE_LOCATION",
@@ -34,35 +35,16 @@ def _adb(serial, *args):
     return result.stdout.strip()
 
 
-@pytest.fixture(scope="module")
-def driver():
-    serial = os.getenv("ANDROID_SERIAL")
-    if not serial:
-        pytest.skip("Thiếu ANDROID_SERIAL")
-
-    OUT.mkdir(parents=True, exist_ok=True)
-    options = UiAutomator2Options().load_capabilities({
-        "platformName": "Android",
-        "appium:automationName": "UiAutomator2",
-        "appium:udid": serial,
-        "appium:appPackage": PKG,
-        "appium:appActivity": ".view.activities.SplashActivity",
-        "appium:appWaitActivity": ".view.activities.MainActivity",
-        "appium:noReset": True,
-        "appium:forceAppLaunch": True,
-        "appium:autoGrantPermissions": False,
-    })
-    d = webdriver.Remote(APP_URL, options=options)
-    try:
-        yield d
-    finally:
-        d.quit()
-
-
 class Extras:
     def __init__(self, driver):
         self.d = driver
-        self.wait = WebDriverWait(driver, 12, poll_frequency=0.25)
+        self.wait = WebDriverWait(
+            driver,
+            12,
+            poll_frequency=0.25,
+            ignored_exceptions=(NoSuchElementException, StaleElementReferenceException),
+        )
+        OUT.mkdir(parents=True, exist_ok=True)
 
     def id(self, key):
         return self.wait.until(
@@ -88,9 +70,14 @@ class Extras:
         products = self.d.find_elements(By.ID, PKG + ":id/productRV")
         if products and products[0].is_displayed():
             return
-        self.open_menu()
-        self.tap_text("Catalog")
-        self.wait.until(lambda d: d.find_element(By.ID, PKG + ":id/productRV"))
+        try:
+            self.open_menu()
+            self.tap_text("Catalog")
+            self.wait.until(lambda d: d.find_element(By.ID, PKG + ":id/productRV"))
+        except Exception:
+            self.d.terminate_app(PKG)
+            self.d.activate_app(PKG)
+            self.wait.until(lambda d: d.find_element(By.ID, PKG + ":id/productRV"))
 
     def open_menu(self):
         menu = self.d.find_elements(By.ID, PKG + ":id/menuRV")
@@ -145,14 +132,24 @@ class Extras:
         assert row["passed"]
 
 
-def _grant_dialog(d, values):
-    for value in values:
-        try:
-            d.find_element(By.XPATH, f'//*[@text="{value}" or @text="{value.upper()}"]').click()
-            return value
-        except NoSuchElementException:
-            continue
-    raise AssertionError("Không tìm thấy nút cấp quyền Android")
+def _grant_dialog(d, values, button_ids=(), timeout=8):
+    def _find(drv):
+        for btn_id in button_ids:
+            els = drv.find_elements(By.ID, btn_id)
+            if els and els[0].is_displayed():
+                return els[0]
+        for value in values:
+            els = drv.find_elements(By.XPATH, f'//*[@text="{value}" or @text="{value.upper()}"]')
+            if els and els[0].is_displayed():
+                return els[0]
+        return False
+
+    try:
+        btn = WebDriverWait(d, timeout, poll_frequency=0.25).until(_find)
+        btn.click()
+        return btn.text or (button_ids[0] if button_ids else values[0])
+    except TimeoutException as exc:
+        raise AssertionError("Không tìm thấy nút cấp quyền Android") from exc
 
 
 def _webview_result(d):
@@ -294,12 +291,21 @@ def test_location_permission_denied(driver):
         pytest.skip("Không có hộp thoại xin quyền vì quyền vị trí đã được cấp")
 
     # Act
-    c.id("startBtn").click()
-    choice = _grant_dialog(
-        driver,
-        ["DON'T ALLOW", "Don't allow", "DENY", "Deny", "Từ chối"],
-    )   
-    c.d.hide_keyboard()
+    deny_texts = ["DON'T ALLOW", "Don't allow", "Don’t allow", "DENY", "Deny", "Từ chối"]
+    deny_ids = (
+        "com.android.permissioncontroller:id/permission_deny_button",
+        "com.android.permissioncontroller:id/permission_deny_and_dont_ask_again_button",
+    )
+    try:
+        choice = _grant_dialog(driver, deny_texts, button_ids=deny_ids, timeout=2)
+    except AssertionError:
+        c.id("startBtn").click()
+        choice = _grant_dialog(driver, deny_texts, button_ids=deny_ids, timeout=8)
+    try:
+        if c.d.is_keyboard_shown():
+            c.d.hide_keyboard()
+    except Exception:
+        pass
     c.save(
         "TC-60",
         f"Đã chọn {choice}; app không được cấp quyền",
@@ -318,8 +324,8 @@ def test_location_permission_denied(driver):
 def test_location_grant_once_on_google_apis(driver):
     # Arrange
     c = Extras(driver)
-    c.open_geo_location()
     _require_google_apis_avd(c, "TC-61")
+    c.open_geo_location()
 
     # Act
     c.id("startBtn").click()
@@ -352,8 +358,8 @@ def test_location_grant_once_on_google_apis(driver):
 def test_location_stop_then_restart(driver):
     # Arrange
     c = Extras(driver)
-    c.open_geo_location()
     _require_google_apis_avd(c, "TC-62")
+    c.open_geo_location()
 
     # Act
     c.id("stopBtn").click()
@@ -380,6 +386,7 @@ def test_location_stop_then_restart(driver):
 def test_location_permission_grant(driver):
     # Arrange
     c = Extras(driver)
+    _require_google_apis_avd(c, "TC-63")
     serial = os.environ["ANDROID_SERIAL"]
     permission_details = _adb(serial, "dumpsys", "package", PKG)
     fixed_permissions = [
