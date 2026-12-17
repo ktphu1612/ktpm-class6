@@ -1,0 +1,16 @@
+BÀI TẬP LỚN KIỂM THỬ PHẦN MỀM · INT1401 · NHÓM N05
+Hệ thống kiểm thử: Sauce Labs My Demo App Android 2.3.0 (build 27)
+
+1. Link Jira bài tập lớn (Board N05 #42):
+https://dinhvanthanh22032005.atlassian.net/jira/software/projects/N05/boards/42
+
+   - BUG-02 (Nghiêm trọng - Crash Backpack green, TC-38): https://dinhvanthanh22032005.atlassian.net/browse/N05-76
+   - BUG-03 (Hạn thẻ 1320 / 01/20, TC-49, TC-66): https://dinhvanthanh22032005.atlassian.net/browse/N05-77
+   - BUG-04 (CVV 2 chữ số '12', TC-69): https://dinhvanthanh22032005.atlassian.net/browse/N05-78
+   - BUG-01 (Ghi nhận chờ duyệt YC-36 / TC-26): https://dinhvanthanh22032005.atlassian.net/browse/N05-114
+
+2. Link GitHub (Public - thư mục bài tập lớn Nhóm N05):
+https://github.com/ktphu1612/ktpm-class6/tree/main/BTL-INT1401-N05
+
+3. Lần chạy CI/CD GitHub Actions trên nhánh main (Appium Android 14):
+https://github.com/ktphu1612/ktpm-class6/actions/runs/50048585153

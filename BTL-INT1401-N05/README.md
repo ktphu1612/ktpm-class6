@@ -1,5 +1,6 @@
 # BTL Kiểm thử phần mềm · INT1401 · Nhóm N05
 
+**GitHub (Public):** https://github.com/ktphu1612/ktpm-class6/tree/main/BTL-INT1401-N05 · **Jira:** [Board N05 #42](https://dinhvanthanh22032005.atlassian.net/jira/software/projects/N05/boards/42)  
 **Hệ thống kiểm thử:** Sauce Labs My Demo App Android `2.3.0 (build 27)` ([Release.json](Nguon/Release.json) · [MoTa.txt](Nguon/MoTa.txt))  
 **Phạm vi:** Kiểm thử hộp đen & tự động hóa Appium (`71` ca, 5 thành viên × 3 module). **Miễn Kiểm thử hộp trắng và Kiểm thử sau sửa** theo thống nhất của giảng viên (`15/15` mục áp dụng).
 
