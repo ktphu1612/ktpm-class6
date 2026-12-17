@@ -136,15 +136,15 @@ class Session:
         return not self.exists("cartTV")
 
     def screenshot(self, code):
-        path = OUT / (code + "-L1.png")
+        path = OUT / (code + ".png")
         if not self.d.save_screenshot(str(path)):
             raise OSError(f"Không lưu được ảnh {path}")
         return str(path)
 
     def record(self, code, actual, passed):
         row = dict(code=code, time=datetime.now().isoformat(timespec="seconds"),
-                   actual=actual, passed=passed, image=f"anh/{code}-L1.png")
-        (OUT / (code + "-L1.json")).write_text(json.dumps(row, ensure_ascii=False), encoding="utf8")
+                   actual=actual, passed=passed, image=(OUT / f"{code}.png").as_posix())
+        (OUT / (code + ".json")).write_text(json.dumps(row, ensure_ascii=False), encoding="utf8")
         return row
 
 

@@ -1,0 +1,9 @@
+2026-12-17T16:10:41
+BTL14 · Android 14 API 34
+adb shell ping -c 1 -W 2 example.com
+PING example.com (172.66.147.243) 56(84) bytes of data.
+64 bytes from 172.66.147.243: icmp_seq=1 ttl=255 time=50.6 ms
+
+--- example.com ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 50.617/50.617/50.617/0.000 ms

@@ -1,0 +1,1 @@
+{"code": "TC-27", "time": "2026-12-17T16:01:49", "actual": "Ô tên tự điền 'bod@example.com'; vào Products=True; menu sau đăng nhập=['Catalog', 'WebView', 'QR Code Scanner', 'Geo Location', 'Drawing', 'About', 'Reset App State', 'FingerPrint', 'Virtual USB', 'Crash app (debug)', 'Log Out']", "passed": true, "image": "BangChung/A48546/R3/TC-27.png"}

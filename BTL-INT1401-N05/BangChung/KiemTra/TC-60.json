@@ -1,0 +1,8 @@
+{
+  "code": "TC-60",
+  "time": "2026-12-17T16:09:20",
+  "actual": "Đã chọn DON’T ALLOW. Android từ chối cả hai quyền=True",
+  "passed": true,
+  "screenshot": "BangChung\\KiemTra\\TC-60.png",
+  "permission": "denied"
+}

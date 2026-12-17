@@ -6,6 +6,8 @@ export ANDROID_SERIAL=$(adb get-serialno)
 adb shell wm size 720x1440
 adb shell wm density 320
 adb install /tmp/mda.apk
+adb emu geo fix -122.084 37.4219983
+export EVIDENCE_DIR=ketqua
 appium --address 127.0.0.1 --port 4731 --log-level warn >ketqua/appium.log 2>&1 &
 server=$!
 trap 'kill "$server" || true' EXIT

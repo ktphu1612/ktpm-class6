@@ -7,6 +7,7 @@ Mỗi bài tự dựng trạng thái và đưa danh mục về mặc định A�
 from datetime import datetime
 from decimal import Decimal
 import json
+import subprocess
 import os
 from pathlib import Path
 import re
@@ -237,7 +238,7 @@ class Catalog:
     def record(self, code, start, actual, ok, capture=True, extra_png=None):
         elapsed = round(time.monotonic() - start, 3)
         if capture:
-            self.screenshot(f"{code}-L1")
+            self.screenshot(f"{code}")
         if extra_png:
             self.screenshot(extra_png)
         row = dict(
@@ -246,9 +247,9 @@ class Catalog:
             seconds=elapsed,
             actual=actual,
             passed=ok,
-            image=f"anh/{code}-L1.png",
+            image=(OUT / f"{code}.png").as_posix(),
         )
-        (OUT / f"{code}-L1.json").write_text(
+        (OUT / f"{code}.json").write_text(
             json.dumps(row, ensure_ascii=False), encoding="utf8"
         )
         return row
@@ -310,9 +311,14 @@ def test_catalog_scroll_to_bottom(driver):
 
 
 # ======================= TC-38 — Mở đúng thẻ thứ hai =======================
+class CatalogCrash(AssertionError):
+    """Chỉ dùng khi log của tiến trình hiện tại khớp BUG-02."""
+
+
 @pytest.mark.xfail(
+    raises=CatalogCrash,
     reason="BUG-A48942-01: chạm thẻ 2 (Sauce Labs Backpack (green)) gây NullPointerException tại ProductCatalogFragment.java:156",
-    strict=False,
+    strict=True,
 )
 def test_catalog_open_second_card(driver):
     """TC-38 • Chạm thẻ sản phẩm thứ hai ở danh mục mở đúng trang chi tiết của thẻ đó."""
@@ -322,6 +328,11 @@ def test_catalog_open_second_card(driver):
     cards, _ = c.visible_cards()
     assert len(cards) >= 2, f"Cần ít nhất 2 thẻ hiển thị; hiện có {cards}"
     expected_title, expected_price = cards[1]
+    assert expected_title == "Sauce Labs Backpack (green)"
+    adb = ["adb", "-s", os.environ["ANDROID_SERIAL"]]
+    pid = subprocess.check_output(adb + ["shell", "pidof", PKG], text=True).strip().split()[0]
+    c.screenshot("TC-38-before")
+    known_crash = False
 
     # Act
     start = time.monotonic()
@@ -358,16 +369,23 @@ def test_catalog_open_second_card(driver):
             row = c.record("TC-38", start, actual, ok)
         else:
             pkg_now = c.d.current_package
-            actual = (
-                f"App crash khi chạm thẻ 2 ({expected_title}): "
-                f"thoát về package={pkg_now} (NullPointerException ProductCatalogFragment.java:156)"
+            log = subprocess.check_output(
+                adb + ["logcat", "-d", "-b", "crash", "--pid=" + pid],
+                encoding="utf-8", errors="replace"
             )
+            known_crash = all(x in log for x in (
+                "Process: " + PKG, "NullPointerException", "ProductCatalogFragment.java:156"
+            ))
+            (OUT / "TC-38-crash.txt").write_text(log, encoding="utf8")
+            actual = f"Thẻ 2 ({expected_title}), package={pkg_now}, khớp BUG-02={known_crash}"
             row = c.record("TC-38", start, actual, False, extra_png="BUG-A48942-01")
     finally:
         c.dismiss_crash_dialog()
         c.reset_catalog_az()
 
     # Assert
+    if known_crash:
+        raise CatalogCrash(row["actual"])
     assert row["passed"], f"TC-38 • {row['actual']}"
 
 
@@ -387,7 +405,7 @@ def test_sort_name_asc_desc(driver):
     # Act
     start = time.monotonic()
     options = c.open_sort_dialog()
-    c.screenshot("TC-39-dialog-L1")
+    c.screenshot("TC-39-dialog")
     c.wait.until(
         lambda d: d.find_element(By.XPATH, '//*[@text="Name - Descending"]')
     ).click()
@@ -395,7 +413,7 @@ def test_sort_name_asc_desc(driver):
     time.sleep(0.4)
     desc_cards, _ = c.visible_cards()
     desc_titles = [t for t, _ in desc_cards]
-    c.screenshot("TC-39-desc-L1")
+    c.screenshot("TC-39-desc")
 
     c.select_sort("Name - Ascending")
     asc_cards, _ = c.visible_cards()
@@ -431,7 +449,7 @@ def test_sort_price_asc_with_ties(driver):
     start = time.monotonic()
     c.select_sort("Price - Ascending")
     top_cards, _ = c.visible_cards()
-    c.screenshot("TC-40-L1")
+    c.screenshot("TC-40")
     all_cards, _ = c.collect_all_cards()
     prices = [parse_price(p) for _, p in all_cards]
     non_decreasing = all(prices[i] <= prices[i + 1] for i in range(len(prices) - 1))
@@ -466,7 +484,7 @@ def test_sort_price_desc(driver):
     start = time.monotonic()
     c.select_sort("Price - Descending")
     top_cards, _ = c.visible_cards()
-    c.screenshot("TC-41-L1")
+    c.screenshot("TC-41")
     all_cards, _ = c.collect_all_cards()
     prices = [parse_price(p) for _, p in all_cards]
     non_increasing = all(prices[i] >= prices[i + 1] for i in range(len(prices) - 1))
@@ -544,7 +562,7 @@ def test_detail_change_color_variant(driver):
         selected = c.selected_color_desc()
         observed.append(selected)
         if color_desc == "Blue color":
-            c.screenshot("TC-43-L1")
+            c.screenshot("TC-43")
     price_after = c.text_of("priceTV")
     ok = observed == ["Black color", *sequence] and price_after == "$ 29.99"
     row = c.record(

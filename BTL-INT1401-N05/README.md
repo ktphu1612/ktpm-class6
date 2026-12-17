@@ -1,7 +1,7 @@
 # Kiểm thử Android • INT1401 • Nhóm N05
 
 **Sauce Labs My Demo App 2.3.0 (27) · Android · 16–17/12/2026**
-Nguyễn Vũ Khanh (A48376) phụ trách giỏ hàng và khung tích hợp. Bản 0.2 tổng hợp năm thành viên. Chưa đủ điều kiện nộp cuối kỳ.
+Nguyễn Vũ Khanh (A48376) phụ trách giỏ hàng và khung tích hợp. Bản 0.3 tổng hợp năm thành viên. Chưa đủ điều kiện nộp cuối kỳ.
 
 [Hồ sơ Excel](HoSo/INT1401_Nhom05_HoSoKiemThu.xlsx) · [Đặc tả](HoSo/INT1401_Nhom05_DacTaYeuCau.docx) · [Kế hoạch](HoSo/INT1401_Nhom05_KeHoachKiemThu.docx) · [Tổng kết](HoSo/INT1401_Nhom05_BaoCaoTongKet.docx) · [Dashboard ngoại tuyến](Dashboard.html)
 
@@ -14,21 +14,36 @@ Nguyễn Vũ Khanh (A48376) phụ trách giỏ hàng và khung tích hợp. Bả
 | TC-01–08 thêm hàng, TC-09–16 đổi số lượng, TC-17–24 xóa hàng | [8 bộ dữ liệu, mỗi bộ 3 điểm kiểm tra](BangChung/A48376/L1/kq.xml). Đạt 24/24. |
 | TC-25 đăng nhập và đặt đơn mô phỏng | [Xem đơn](BangChung/Demo/review.png) · [Hoàn tất](anh/TC-25-L1.png). Một Backpack giá 29,99 USD cộng 5,99 USD vận chuyển. |
 | TC-26 cấp quyền vị trí khi thiếu GMS | [Ảnh ứng dụng dừng](anh/TC-26-L1.png) · [Log BUG-01](BangChung/A48376/L1/BUG-01.txt). BUG-01 chờ xác nhận YC-36. Chưa tạo Jira. |
-| Lặp cùng phiên bản | [9/9 bài pytest](BangChung/A48376/kiemtra.xml). Quá trình lặp trên cùng APK không thay thế L2 sau sửa. |
+| Lặp cùng phiên bản | [9/9 bài pytest](BangChung/A48376/kiemtra.xml). Các lượt kiểm tra đều chạy trên cùng APK. |
 | GitHub Actions | [Lần chạy 49734764910](https://github.com/ktphu1612/ktpm-class6/actions/runs/49734764910) thành công. Tải N05-API34 trong Artifacts để xem HTML, Allure, JUnit, ảnh và log. |
 
-### Tổng hợp trước sửa
+### Phạm vi và kết quả
 
-[Dashboard](Dashboard.html) và [nhật ký nhóm](NhatKy/NhatKy_N05.docx) ghi nhận 71 ca, 65 đạt, 4 không đạt, TC-58 bị chặn do DNS và TC-26 chờ xác nhận. Sheet 10 có 71 dòng L1 và 10 dòng L2 của Việt. Dùng L2 khi trùng mã. Ảnh AVD của Việt có hậu tố L1 do kịch bản đặt tên, đối chiếu theo thư mục L2 và thời điểm trong JSON. Chưa có bộ ảnh gốc L1 của Việt trong repo.
+Theo phạm vi giảng viên xác nhận, nhóm được miễn kiểm thử hộp trắng và kiểm thử sau sửa. Giữ nguyên hai mục trong mẫu để đối chiếu. Sheet 16 tính 15 sản phẩm áp dụng. L2, L3 và R2, R3 là lượt lặp trên cùng APK. KT là đợt kiểm tra bổ sung một số phép xác minh.
+
+[Dashboard](Dashboard.html) và [nhật ký nhóm](NhatKy/NhatKy_N05.docx) ghi nhận 65/71 ca đạt, 4 không đạt, TC-58 bị chặn và TC-26 chờ xác nhận. Mỗi mã dùng lần gần nhất đáp ứng môi trường thiết kế. TC-61, TC-62 và TC-71 yêu cầu GMS. Nếu lấy lượt cuối trên mọi máy thì 62/71 đạt, 4 bị chặn. TC-62 ở L2 dùng phép kiểm cũ và cần đối chiếu hai vị trí khác nhau. Ảnh L2 đã được sao chép đúng hậu tố. Giữ JSON gốc của Việt và ghi rõ thiếu ảnh L1 từ điện thoại.
+
+- [Phú](BangChung/A48546/) có result.xml, regression.xml và [R3](BangChung/A48546/R3/result.xml). Chỉ đếm 9 bài đăng nhập trong báo cáo hồi quy chung.
+- [Minh](BangChung/A48942/) có result.xml, [R2](BangChung/A48942/R2/result.xml) và [R3](BangChung/A48942/R3/result.xml). Xem [ảnh trước khi chạm](BangChung/A48942/R2/TC-38-before.png) và [log BUG-02](BangChung/A48942/R2/TC-38-crash.txt). Ảnh R2 giữ hậu tố L1 do cách đặt tên cũ. Tra theo thư mục và thời điểm.
+- [Thanh](BangChung/A48268/) có BTL14-L1.xml đến BTL14-L3.xml. Mỗi lượt gồm 6 bài pytest, 3 xfail. Không cộng các lượt lặp vào số ca thiết kế.
+- [Bảng đối chiếu Jira cho Thanh](NhatKy/DoiChieuJira.md) và [bảng giờ công](NhatKy/GioCong.csv).
 
 - [Khanh L3](BangChung/A48376/L3/result.xml) đạt 9/9 bài, bao phủ TC-01–25. [Việt L3](BangChung/A49047/L3/result.xml) đạt 6/10 ca. DNS chặn TC-58. BTL14 thiếu GMS nên bỏ qua TC-61, TC-62, TC-71. Giữ nguyên tên ảnh do script sinh trong mỗi thư mục.
-- Sheet 13 ghi số lượt chạy tự động. KBA-11 và KBA-12 có ca xfail được dự kiến trước, vẫn tính không đạt ở sheet 10. Chưa có lượt kiểm thử sau sửa.
+- Sheet 13 ghi số lượt chạy tự động. KBA-11 và KBA-12 có ca xfail được dự kiến trước, vẫn tính không đạt ở sheet 10.
 - BUG-A48942-01 → [BUG-02](anh/BUG-02.png) cho TC-38. BUG-A48268-01 → [BUG-03](anh/BUG-03.png) cho TC-49 và TC-66. BUG-A48268-02 → [BUG-04](anh/BUG-04.png) cho TC-69. Cần xác minh quy tắc thẻ demo ở YC-27. BUG-01 vẫn hoãn.
 - TC-62 kiểm tra dừng và bật lại theo dõi với GMS nên ghép vào YC-35. TC-26 kiểm tra thiếu GMS ở YC-36. TC-58 chưa xác minh được chính sách HTTP.
+
+### Kiểm tra bổ sung
+
+- [Kết quả KT](BangChung/KiemTra/result.xml) ghi phép thử thời gian, quyền vị trí và WebView. TC-58 báo ERR_NAME_NOT_RESOLVED nhưng [kiểm tra tên miền](BangChung/KiemTra/TC-58-dns.txt) và TC-59 cho thấy example.com truy cập được. Cần xác minh quy tắc HTTP.
+- TC-47 trên màn hình 720 × 1440 cần cuộn mới thấy checkbox. Giữ nguyên lỗi tìm phần tử trong KT và [báo cáo KT2](BangChung/KiemTra/ThanhToan/result.xml) để phân biệt lỗi kịch bản với sai khác ứng dụng.
+- Đối chiếu số liệu theo từng lượt ở sheet 10. Mật độ báo cáo mỗi giờ dùng tổng thời lượng thao tác ghi nhận L1. Giờ công trong nhật ký cần từng thành viên tự xác nhận.
 
 ## Kiểm thử trên GitHub
 
 Tạo nhánh từ bản mới nhất đã có workflow N05 rồi mở Pull Request. GitHub chạy bộ pytest trong `kichban_tu_dong` khi mở PR, mở lại, chuyển sang chờ duyệt hoặc đẩy thêm commit. Lần chạy mới thay thế lần đang chạy trên cùng PR. Các file Excel và Word vẫn cần người rà soát nội dung.
+
+Workflow dùng Android 14 Google APIs. XFAIL chỉ áp dụng khi triệu chứng khớp lỗi đã biết. XPASS làm bộ chạy thất bại để nhóm kiểm tra lại. SKIP chưa có kết luận. Xem số lượng từng loại trong phần tóm tắt.
 
 Mở **Checks → N05 Android 14 → android** để xem từng bước. Trong **Actions**, mở lần chạy tương ứng để tải **N05-API34**. Giải nén và mở `index.html` để xem báo cáo pytest. Kết quả Allure nằm trong `report`. Nếu chưa đến bước pytest, xem log của bước bị lỗi.
 
@@ -37,7 +52,7 @@ Sau khi merge vào `main`, GitHub chạy lại kiểm thử. Nếu đạt, artif
 ## Kiểm tra trước khi gửi PR
 
 - **Sheet 03.** Ghi nguồn, phiên bản và cách kiểm chứng từng yêu cầu. Nếu là “Phỏng đoán”, hỏi cô hoặc chủ hệ thống. Ghi lại câu trả lời, ngày, nguồn và cập nhật mức tin cậy phù hợp trước khi kết luận lỗi. Việc tái hiện triệu chứng không tự chứng minh hành vi mong đợi.
-- **Ví dụ TC-26.** Trên AVD thiếu GMS, log ghi ứng dụng dừng. YC-36 chưa được duyệt nên để trống kết luận ở sheet 10, giải thích ở cột L và dùng dấu “—” ở sheet 14. BUG-01 giữ mã để truy vết, tạm hoãn phân loại. Chỉ tính lỗi đã xác nhận khi tổng hợp chỉ số.
+- **Ví dụ TC-26.** Trên AVD thiếu GMS, log ghi ứng dụng dừng. YC-36 chưa được duyệt nên để trống kết luận ở sheet 10, giải thích ở cột L và dùng dấu “—” ở sheet 14. BUG-01 giữ mã để truy vết, tạm hoãn phân loại. Ghi rõ số báo cáo mới và số lỗi đã xác nhận riêng.
 - **Sheet 06 và 07A.** Thử cả dữ liệu hợp lệ, không hợp lệ và biên có căn cứ. Ví dụ tài khoản khóa, URL sai, trường bắt buộc trống, danh sách ở phần tử đầu và cuối. Nếu có giới hạn n, thử n−1, n, n+1 khi thao tác được. Nếu không có biên số thì ghi rõ lý do và kiểm tra chuyển trạng thái. Có thể bổ sung dữ liệu cho ca hiện có, ghi kết quả từng biến thể riêng.
 - **Mẫu 3A.** Xem [test_cart.py](kichban_tu_dong/test_cart.py). Mỗi bài KBA-10 đến KBA-13 có ba khối riêng. `# Arrange` chuẩn bị trạng thái và dữ liệu. `# Act` thao tác và lưu giá trị hoặc ảnh trước khi đổi màn hình. `# Assert` đối chiếu các giá trị đã lưu với kỳ vọng.
 - **Dung lượng.** Bản tổng hợp đã dùng 22 bộ dữ liệu và 22 bước. Mỗi bạn dùng 3 mã DL và 3 bước. Mỗi bộ dữ liệu có thể ghi nhiều biến thể, mỗi bước có thể tham chiếu nhiều TC. Khi cần thêm dòng, thống nhất với người ghép trước khi mở rộng bảng, sao chép đúng định dạng và kiểm tra vùng công thức, danh sách chọn, ghi chú.
@@ -55,7 +70,7 @@ Sau khi merge vào `main`, GitHub chạy lại kiểm thử. Nếu đạt, artif
 2. Sheet 11 ghi điều kiện ở I, bước tái hiện ở J, quan sát thực tế ở K, kỳ vọng và căn cứ ở L, đường dẫn bằng chứng ở P. Hậu điều kiện dọn dữ liệu thuộc sheet 07A cột K. Giữ ảnh lượt chạy `anh/TC-xx-L1.png` và thêm ảnh `anh/BUG-A48546-01.png` theo mã tạm.
 3. Khi ghép, người tổng hợp giữ BUG-01, cấp số chung tiếp theo từ BUG-02 cho sự cố mới và ghi bảng đối chiếu mã tạm → mã chung trong PR. Đổi tên ảnh theo mã chung và cập nhật sheet 10, 11, 14, báo cáo cùng mọi liên kết. Ví dụ [anh/BUG-01.png](anh/BUG-01.png).
 4. Khi nhóm mở Jira, người phụ trách kiểm tra trùng và tạo một ticket cho mỗi lỗi đã xác nhận trên board chung. Ghi mã BUG, YC, TC, bản APK, môi trường, bước, thực tế, kỳ vọng và ảnh. Với automation, đính kèm URL lần chạy Actions và tên artifact sau khi kiểm tra dữ liệu nhạy cảm. Lưu khóa và URL Jira tại cột T sheet 11.
-5. Khi có bản sửa, kiểm thử lại đúng ca và chạy hồi quy. Ghi L2, ngày sửa, ảnh và kết quả vào sheet 10–11 trước khi đóng hoặc mở lại ticket. Workflow hiện tại chỉ xuất báo cáo, không tự tạo Jira.
+5. Giữ trạng thái thực của ticket. Đề bài miễn kiểm thử sau sửa, không tự chuyển lỗi sang Closed.
 
 ## Chia phần thực hiện
 
@@ -73,7 +88,7 @@ YC-37, KB-07, TC-25 thuộc luồng chung. KB-08, TC-26 kiểm tra YC-36. Bản 
 
 ## Chạy lại trên Android Studio
 
-Dùng máy ảo thử riêng Android 14 API 34, x86_64, 720 × 1440, 320 dpi. Mở máy từ Device Manager. Máy thử cục bộ đã dùng BTL14 của Android Emulator trong SDK, ảnh default không có Google Play Services. Bản Google APIs dùng để so sánh riêng TC-26.
+Dùng máy ảo thử riêng Android 14 API 34, x86_64, 720 × 1440, 320 dpi. Mở máy từ Device Manager. Máy thử cục bộ đã dùng BTL14 của Android Emulator trong SDK, ảnh default không có Google Play Services. Dùng Google APIs cho TC-61, TC-62 và TC-71. TC-26 chạy riêng trên máy không có GMS.
 
 Dùng PowerShell tại thư mục BTL, có Android SDK platform-tools, JDK, Node 24, Python và Appium trên PATH. Nếu dùng bản SDK khác, đặt ANDROID_HOME và JAVA_HOME theo máy. Thay số thiết bị bằng kết quả adb devices. Chỉ cài vào máy ảo thử riêng.   
 
@@ -95,14 +110,19 @@ Nếu đã cài đúng phiên bản thì bỏ qua lệnh cài. Tại cửa sổ 
 
 ```powershell
 $env:ANDROID_SERIAL = "emulator-5560"
-python -m pytest kichban_tu_dong -v --junitxml=ketqua/result.xml --html=ketqua/index.html --self-contained-html --alluredir=ketqua/allure
+$env:EVIDENCE_DIR = "ketqua/" + (Get-Date -Format "yyyyMMdd-HHmmss")
+python -m pytest kichban_tu_dong -v -rxXs --junitxml="$env:EVIDENCE_DIR/result.xml" --html="$env:EVIDENCE_DIR/index.html" --self-contained-html --alluredir="$env:EVIDENCE_DIR/allure"
 ```
 
 Để chỉ chạy bộ đầu, dùng `python -m pytest "kichban_tu_dong/test_cart.py::test_cart[1]" -v`. Chuỗi này kiểm tra TC-01, TC-09 và TC-17. Thư mục ketqua tách khỏi bằng chứng đã chốt. TC-26 chạy riêng theo sheet 07. Không thực hiện giao dịch thật.
 
+## Đồng bộ Dashboard
+
+Tại thư mục BTL hoặc gói đã giải nén, chạy `python tao_dashboard.py` sau khi lưu bảng Excel. Công cụ đọc các sheet 07, 10, 11, 12 và 14. Kiểm tra các số đếm trước khi xuất. Đối chiếu sheet 16 theo 15 mục áp dụng, giữ nguyên các ô chờ xác nhận. Thay đổi phạm vi cần cập nhật nhận xét nghiệp vụ trong báo cáo và Dashboard.
+
 ## Trước khi nộp
 
-- Chờ [bộ hàm hộp trắng](HopTrang/README.md), bản sửa để kiểm thử lại và hồi quy, phân công được xác nhận, giờ công, duyệt kế hoạch, rà đủ 16 mục và hoàn tất Jira sau.
+- Xác nhận giờ công, phạm vi và phê duyệt kế hoạch. Thanh bổ sung khóa Jira. Kiểm tra đường dẫn ở gói đã giải nén.
 - Hồ sơ này giữ mẫu gốc, bỏ dữ liệu của nhóm khác, bỏ ví dụ minh họa trong vùng nhập và bỏ liên kết tới sổ bên ngoài. Chiều cao dòng giãn theo nội dung. Không đưa APK hoặc ổ đĩa máy ảo lên Git.
 - Đóng gói INT1401_Nhom05.zip sau khi ghép. Dùng các tệp trong HoSo ở gốc gói cùng thư mục anh, kichban_tu_dong, BangChung, Nguon, HopTrang và nhật ký. Không nộp các bản nháp cá nhân thay hồ sơ tổng hợp.
 

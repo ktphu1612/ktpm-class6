@@ -13,7 +13,7 @@ permissions:
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,7 +40,7 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
-          target: default
+          target: google_apis
           disable-animations: true
           script: bash BTL-INT1401-N05/kichban_tu_dong/ci.sh
       - name: Allure
@@ -56,11 +56,25 @@ jobs:
           print("## Appium trên Android 14")
           if path.exists():
               tests = list(ET.parse(path).iter("testcase"))
-              print("| Tổng bài pytest | Đạt | Thất bại | Lỗi | Bỏ qua |")
-              print("|---:|---:|---:|---:|---:|")
-              counts = [sum(t.find(k) is not None for t in tests)
-                        for k in ("failure", "error", "skipped")]
-              print("| " + " | ".join(map(str, [len(tests), len(tests)-sum(counts), *counts])) + " |")
+              from collections import Counter
+              totals = Counter()
+              for test in tests:
+                  skipped = test.find("skipped")
+                  failure = test.find("failure")
+                  if skipped is not None:
+                      label = "XFAIL" if skipped.get("type") == "pytest.xfail" else "SKIP"
+                  elif failure is not None:
+                      label = "XPASS" if "XPASS(strict)" in str(failure.get("message")) else "FAIL"
+                  else:
+                      label = "ERROR" if test.find("error") is not None else "PASS"
+                  totals[label] += 1
+                  if label != "PASS":
+                      print(f"- {label} · {test.get('name')}")
+              print("\n| Tổng | Đạt | Thất bại | Lỗi | Bỏ qua | XFAIL | XPASS |")
+              print("|---:|---:|---:|---:|---:|---:|---:|")
+              counts = [totals[k] for k in ("PASS", "FAIL", "ERROR", "SKIP", "XFAIL", "XPASS")]
+              print("| " + " | ".join(map(str, [len(tests), *counts])) + " |")
+              print("XFAIL là sai khác đã biết. XPASS yêu cầu kiểm tra lại kỳ vọng. SKIP chưa có kết luận.")
           else:
               print("Chưa có JUnit. Xem log cài đặt và khởi động máy ảo.")
           PY

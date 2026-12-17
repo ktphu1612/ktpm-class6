@@ -38,8 +38,10 @@ class Cart:
         elapsed = round(time.monotonic() - start, 3)
         if not self.d.save_screenshot(str(OUT / (code + ".png"))):
             raise OSError(f"Không lưu được ảnh {code}")
-        row = dict(code=code, time=datetime.now().isoformat(timespec="seconds"),
-                   seconds=elapsed, actual=actual, passed=ok)
+        limit = 5 if 9 <= index <= 16 else 10
+        row = dict(limit_seconds=limit, within_limit=elapsed <= limit,
+                   code=code, time=datetime.now().isoformat(timespec="seconds"),
+                   seconds=elapsed, actual=actual, functional_ok=ok, passed=ok and elapsed <= limit)
         (OUT / (code + ".json")).write_text(json.dumps(row, ensure_ascii=False), encoding="utf8")
         return row
 
@@ -108,7 +110,11 @@ def test_cart(driver, case):
 
     # Assert
     for result in (added, updated, removed):
-        assert result["passed"], f"{result['code']} • {result['actual']}"
+        assert result["functional_ok"], f"{result['code']} • {result['actual']}"
+        assert result["within_limit"], (
+            f"{result['code']} vượt ngưỡng nội bộ của nhóm: "
+            f"{result['seconds']} s > {result['limit_seconds']} s"
+        )
     assert catalog == "Products"
 
 

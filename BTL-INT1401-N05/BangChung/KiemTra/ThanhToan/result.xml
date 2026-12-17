@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="87.979" timestamp="2026-12-17T16:11:26.876421+07:00" hostname="LAPTOP-356RP6EO"><testcase classname="kichban_tu_dong.test_checkout_a48268" name="test_checkout_a48268" time="87.907" /></testsuite></testsuites>
