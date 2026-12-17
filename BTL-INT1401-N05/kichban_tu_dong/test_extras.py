@@ -25,11 +25,11 @@ LOCATION_PERMISSIONS = (
 )
 
 
-def _adb(serial, *args):
+def _adb(serial, *args, check=True):
     result = subprocess.run(
         ["adb", "-s", serial, "shell", *args],
         capture_output=True,
-        check=True,
+        check=check,
         text=True,
     )
     return result.stdout.strip()
@@ -102,7 +102,11 @@ class Extras:
         self.reset_to_catalog()
         self.open_menu()
         self.tap_text("Geo Location")
-        self.wait.until(lambda d: d.find_element(By.ID, PKG + ":id/startBtn"))
+        self.wait.until(
+            lambda d: d.find_elements(By.ID, PKG + ":id/startBtn")
+            or d.find_elements(By.ID, "com.android.permissioncontroller:id/permission_deny_button")
+            or d.find_elements(By.ID, "com.android.permissioncontroller:id/permission_allow_one_time_button")
+        )
 
     def save(self, code, actual, passed, extra=None):
         suffix = f"{code}-L1"
@@ -179,7 +183,7 @@ def _require_google_apis_avd(c, code):
     serial = os.environ["ANDROID_SERIAL"]
     api_level = _adb(serial, "getprop", "ro.build.version.sdk")
     is_emulator = _adb(serial, "getprop", "ro.kernel.qemu")
-    gms = _adb(serial, "pm", "path", "com.google.android.gms")
+    gms = _adb(serial, "pm", "path", "com.google.android.gms", check=False)
     if api_level != "34" or is_emulator != "1" or not gms:
         details = (
             f"API={api_level}; emulator={is_emulator}; "
@@ -273,7 +277,6 @@ def test_webview_url(driver, url, code):
 def test_location_permission_denied(driver):
     # Arrange
     c = Extras(driver)
-    c.open_geo_location()
     serial = os.environ["ANDROID_SERIAL"]
     permission_details = _adb(serial, "dumpsys", "package", PKG)
     already_granted = [
@@ -290,31 +293,41 @@ def test_location_permission_denied(driver):
         )
         pytest.skip("Không có hộp thoại xin quyền vì quyền vị trí đã được cấp")
 
-    # Act
     deny_texts = ["DON'T ALLOW", "Don't allow", "Don’t allow", "DENY", "Deny", "Từ chối"]
     deny_ids = (
         "com.android.permissioncontroller:id/permission_deny_button",
         "com.android.permissioncontroller:id/permission_deny_and_dont_ask_again_button",
     )
     try:
-        choice = _grant_dialog(driver, deny_texts, button_ids=deny_ids, timeout=2)
-    except AssertionError:
-        c.id("startBtn").click()
-        choice = _grant_dialog(driver, deny_texts, button_ids=deny_ids, timeout=8)
-    try:
-        if c.d.is_keyboard_shown():
-            c.d.hide_keyboard()
-    except Exception:
-        pass
-    c.save(
-        "TC-60",
-        f"Đã chọn {choice}; app không được cấp quyền",
-        True,
-        {"permission": "denied"},
-    )
+        c.open_geo_location()
 
-    # Assert
-    assert choice
+        # Act
+        try:
+            choice = _grant_dialog(driver, deny_texts, button_ids=deny_ids, timeout=3)
+        except AssertionError:
+            c.id("startBtn").click()
+            choice = _grant_dialog(driver, deny_texts, button_ids=deny_ids, timeout=8)
+        try:
+            if c.d.is_keyboard_shown():
+                c.d.hide_keyboard()
+        except Exception:
+            pass
+        c.save(
+            "TC-60",
+            f"Đã chọn {choice}; app không được cấp quyền",
+            True,
+            {"permission": "denied"},
+        )
+
+        # Assert
+        assert choice
+    finally:
+        for btn_id in deny_ids:
+            els = driver.find_elements(By.ID, btn_id)
+            if els and els[0].is_displayed():
+                els[0].click()
+                break
+        c.reset_to_catalog()
 
 
 @pytest.mark.skipif(
