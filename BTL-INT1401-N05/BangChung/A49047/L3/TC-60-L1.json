@@ -1,0 +1,8 @@
+{
+  "code": "TC-60",
+  "time": "2026-12-17T15:09:14",
+  "actual": "Đã chọn DON’T ALLOW; app không được cấp quyền",
+  "passed": true,
+  "screenshot": "BangChung\\A49047\\L3\\TC-60-L1.png",
+  "permission": "denied"
+}
