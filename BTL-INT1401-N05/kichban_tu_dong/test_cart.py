@@ -56,6 +56,9 @@ class Cart:
         return self.record(index, start, f"{name} × {qty}, huy hiệu {badge}, {items}, {price}", ok)
 
     def prepare(self):
+        if not self.d.find_elements(By.ID, PKG + ":id/productRV"):
+            self.d.terminate_app(PKG)
+            self.d.activate_app(PKG)
         self.at("productRV")
         if self.d.find_elements(By.ID, PKG + ":id/cartTV"):
             pytest.fail("Giỏ phải trống trước khi chạy")
@@ -112,7 +115,10 @@ def test_cart(driver, case):
     # Ghi lại từng trạng thái trước khi thao tác tiếp theo thay đổi giỏ.
     start = time.monotonic()
     c.open_backpack()
+    c.scroll(0.75)
     c.scroll_to(By.ACCESSIBILITY_ID, color + " color").click()
+    if n > 1:
+        c.scroll_to(By.ID, PKG + ":id/plusIV")
     c.quantity(n - 1)
     c.scroll_to(By.ID, PKG + ":id/cartBt").click()
     c.at("cartTV")
