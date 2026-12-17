@@ -6,8 +6,6 @@ from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 import pytest
-from appium import webdriver
-from appium.options.android import UiAutomator2Options
 from appium.webdriver.common.appiumby import AppiumBy as By
 from selenium.common.exceptions import (
     NoSuchElementException,
@@ -20,30 +18,10 @@ PKG = "com.saucelabs.mydemoapp.android"
 OUT = Path(os.getenv("EVIDENCE_DIR", "ketqua"))
 
 
-@pytest.fixture(scope="module")
-def driver():
-    OUT.mkdir(parents=True, exist_ok=True)
-    options = UiAutomator2Options().load_capabilities({
-        "platformName": "Android",
-        "appium:automationName": "UiAutomator2",
-        "appium:udid": os.environ["ANDROID_SERIAL"],
-        "appium:appPackage": PKG,
-        "appium:appActivity": ".view.activities.SplashActivity",
-        "appium:appWaitActivity": ".view.activities.MainActivity",
-        "appium:noReset": True,
-        "appium:forceAppLaunch": True,
-        "appium:autoGrantPermissions": False,
-    })
-    d = webdriver.Remote(os.getenv("APPIUM_URL", "http://127.0.0.1:4731"), options=options)
-    try:
-        yield d
-    finally:
-        d.quit()
-
-
 class CheckoutFlow:
     def __init__(self, driver):
         self.d = driver
+        OUT.mkdir(parents=True, exist_ok=True)
         self.wait = WebDriverWait(
             driver,
             15,
@@ -128,14 +106,19 @@ class CheckoutFlow:
         (OUT / f"{code}.json").write_text(json.dumps(row, ensure_ascii=False), encoding="utf8")
         return row
 
+    def open_menu(self):
+        if not self.visible("menuRV"):
+            self.tap("menuIV")
+        self.wait.until(lambda d: d.find_elements(By.ID, f"{PKG}:id/itemTV"))
+
     def logout_if_needed(self):
-        self.tap("menuIV")
+        self.open_menu()
         logout_items = self.d.find_elements(By.XPATH, '//*[@text="Log Out"]')
         if logout_items:
             logout_items[0].click()
             self.wait.until(lambda d: d.find_element(By.ID, "android:id/button1")).click()
             self.at("loginBtn")
-            self.tap("menuIV")
+            self.open_menu()
         catalog_items = self.d.find_elements(By.XPATH, '//*[@text="Catalog"]')
         if catalog_items:
             catalog_items[0].click()
