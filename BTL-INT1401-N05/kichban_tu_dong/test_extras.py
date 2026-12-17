@@ -169,6 +169,15 @@ def _grant_dialog(d, values, button_ids=(), timeout=8):
         raise AssertionError("Không tìm thấy nút cấp quyền Android") from exc
 
 
+def _choose_geo_dialog(c, values, button_ids=None):
+    """Click permission dialog if already open on Geo Location, else tap startBtn first."""
+    try:
+        return _grant_dialog(c.d, values, button_ids=button_ids, timeout=3)
+    except AssertionError:
+        c.id("startBtn").click()
+        return _grant_dialog(c.d, values, button_ids=button_ids, timeout=8)
+
+
 def _webview_result(d):
     validation_error = d.find_elements(By.ID, PKG + ":id/urlErrorTV")
     if validation_error and validation_error[0].is_displayed():
@@ -316,11 +325,7 @@ def test_location_permission_denied(driver):
         c.open_geo_location()
 
         # Act
-        try:
-            choice = _grant_dialog(driver, deny_texts, button_ids=deny_ids, timeout=3)
-        except AssertionError:
-            c.id("startBtn").click()
-            choice = _grant_dialog(driver, deny_texts, button_ids=deny_ids, timeout=8)
+        choice = _choose_geo_dialog(c, deny_texts, button_ids=deny_ids)
         try:
             if c.d.is_keyboard_shown():
                 c.d.hide_keyboard()
@@ -358,11 +363,16 @@ def test_location_grant_once_on_google_apis(driver):
     c.open_geo_location()
 
     # Act
-    c.id("startBtn").click()
-    choice = _grant_dialog(
-        driver,
+    choice = _choose_geo_dialog(
+        c,
         ["ONLY THIS TIME", "Only this time", "CHỈ LẦN NÀY", "Chỉ lần này"],
         button_ids=["com.android.permissioncontroller:id/permission_allow_one_time_button"],
+    )
+    if c.id("startBtn").is_enabled():
+        c.id("startBtn").click()
+    subprocess.run(
+        ["adb", "-s", os.environ["ANDROID_SERIAL"], "emu", "geo", "fix", "-122.084", "37.4219983"],
+        check=False, capture_output=True, text=True,
     )
 
     latitude = c.wait.until(
@@ -479,9 +489,8 @@ def test_location_permission_grant(driver):
     ]
     choice = "Đã được cấp trước"
     if not already_granted:
-        c.id("startBtn").click()
-        choice = _grant_dialog(
-            driver,
+        choice = _choose_geo_dialog(
+            c,
             [
                 "WHILE USING THE APP",
                 "While using the app",
