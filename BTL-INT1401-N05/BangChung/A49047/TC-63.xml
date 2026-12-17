@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="11.937" timestamp="2026-12-17T01:32:22.826753" hostname="vanphuc-levi"><testcase classname="kichban_tu_dong.test_extras" name="test_location_permission_grant" time="10.697" /></testsuite></testsuites>

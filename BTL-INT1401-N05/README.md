@@ -71,7 +71,7 @@ YC-37, KB-07, TC-25 thuộc luồng chung. KB-08, TC-26 kiểm tra YC-36. Khi b�
 
 Dùng máy ảo thử riêng Android 14 API 34, x86_64, 720 × 1440, 320 dpi. Mở máy từ Device Manager. Máy thử cục bộ đã dùng BTL14 của Android Emulator trong SDK, ảnh default không có Google Play Services. Bản Google APIs dùng để so sánh riêng TC-26.
 
-Dùng PowerShell tại thư mục BTL, có Android SDK platform-tools, JDK, Node 24, Python và Appium trên PATH. Nếu dùng bản SDK khác, đặt ANDROID_HOME và JAVA_HOME theo máy. Thay số thiết bị bằng kết quả adb devices. Chỉ cài vào máy ảo thử riêng.
+Dùng PowerShell tại thư mục BTL, có Android SDK platform-tools, JDK, Node 24, Python và Appium trên PATH. Nếu dùng bản SDK khác, đặt ANDROID_HOME và JAVA_HOME theo máy. Thay số thiết bị bằng kết quả adb devices. Chỉ cài vào máy ảo thử riêng.   
 
 ```powershell
 adb devices
