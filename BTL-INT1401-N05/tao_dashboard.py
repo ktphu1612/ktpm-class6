@@ -1,4 +1,4 @@
-import re, collections
+import os, re, sys, collections, webbrowser
 from pathlib import Path
 from html import escape as h
 from zipfile import ZipFile
@@ -121,4 +121,8 @@ for label in ("Đạt", "Không đạt", "Bị chặn", "Chờ xác nhận"):
         detail = ", ".join(ids[:5]) + ("…" if len(ids)>5 else "")
     cards.append(f"<article>{label}<strong>{value}</strong>{detail}</article>")
 s=s.replace("{{KET_QUA}}", "".join(cards))
-Path("Dashboard.html").write_text(s,"utf8")
+out = Path("Dashboard.html").resolve()
+out.write_text(s, "utf8")
+print(f"Da xuat {out}")
+if "--no-open" not in sys.argv and not os.environ.get("CI"):
+    webbrowser.open(out.as_uri())
