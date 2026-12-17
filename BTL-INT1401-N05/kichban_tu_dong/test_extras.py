@@ -150,8 +150,12 @@ def _grant_dialog(d, values, button_ids=(), timeout=8):
 
     try:
         btn = WebDriverWait(d, timeout, poll_frequency=0.25).until(_find)
+        try:
+            label = btn.text
+        except StaleElementReferenceException:
+            label = ""
         btn.click()
-        return btn.text or (button_ids[0] if button_ids else values[0])
+        return label or (button_ids[0] if button_ids else values[0])
     except TimeoutException as exc:
         raise AssertionError("Không tìm thấy nút cấp quyền Android") from exc
 
