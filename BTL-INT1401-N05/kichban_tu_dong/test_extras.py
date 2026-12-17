@@ -35,6 +35,15 @@ def _adb(serial, *args, check=True):
     return result.stdout.strip()
 
 
+def _reset_location_permissions(serial):
+    for permission in LOCATION_PERMISSIONS:
+        _adb(serial, "pm", "revoke", PKG, permission, check=False)
+        _adb(
+            serial, "pm", "clear-permission-flags", PKG, permission,
+            "user-set", "user-fixed", check=False,
+        )
+
+
 class Extras:
     def __init__(self, driver):
         self.d = driver
@@ -282,6 +291,7 @@ def test_location_permission_denied(driver):
     # Arrange
     c = Extras(driver)
     serial = os.environ["ANDROID_SERIAL"]
+    _reset_location_permissions(serial)
     permission_details = _adb(serial, "dumpsys", "package", PKG)
     already_granted = [
         permission
@@ -342,6 +352,7 @@ def test_location_grant_once_on_google_apis(driver):
     # Arrange
     c = Extras(driver)
     _require_google_apis_avd(c, "TC-61")
+    _reset_location_permissions(os.environ["ANDROID_SERIAL"])
     c.open_geo_location()
 
     # Act
