@@ -14,8 +14,9 @@ if not source.exists():
 ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 
 
-def extract(sheet, start, columns):
-    doc = ET.fromstring(book.read(f"xl/worksheets/sheet{sheet+1}.xml"))
+def extract(name, start, columns):
+    target = sheet_paths[name]
+    doc = ET.fromstring(book.read(target))
     for row in doc.iter(ns+"row"):
         if int(row.get("r")) < start:
             continue
@@ -34,15 +35,26 @@ def extract(sheet, start, columns):
 
 
 with ZipFile(source) as book:
+    rel_ns = "{http://schemas.openxmlformats.org/package/2006/relationships}"
+    rid_ns = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+    rels = {
+        r.get("Id"): (t if t.startswith("xl/") else "xl/" + t)
+        for r in ET.fromstring(book.read("xl/_rels/workbook.xml.rels")).iter(rel_ns + "Relationship")
+        for t in [r.get("Target").lstrip("/")]
+    }
+    sheet_paths = {
+        s.get("name"): rels[s.get(rid_ns + "id")]
+        for s in ET.fromstring(book.read("xl/workbook.xml")).iter(ns + "sheet")
+    }
     shared = []
     if "xl/sharedStrings.xml" in book.namelist():
         for x in ET.fromstring(book.read("xl/sharedStrings.xml")):
             shared.append("".join(t.text or "" for t in x.iter(ns+"t")))
-    T = [t for t in extract(7,8,14) if re.fullmatch(r"TC-[0-9]+",t[0])]
-    B = [b for b in extract(11,6,20) if b[0].startswith("BUG-")]
-    history = [r for r in extract(10,7,12) if r[2].startswith("TC-")]
-    metrics = list(extract(12,26,4))[:16]
-    traces = [r for r in extract(14,6,10) if r[0].startswith("YC-")]
+    T = [t for t in extract("07_CaKiemThu",8,14) if re.fullmatch(r"TC-[0-9]+",t[0])]
+    B = [b for b in extract("11_BaoCaoLoi",6,20) if b[0].startswith("BUG-")]
+    history = [r for r in extract("10_KetQuaKiemThu",7,12) if r[2].startswith("TC-")]
+    metrics = list(extract("12_RuiRo_HieuQua",26,4))[:16]
+    traces = [r for r in extract("14_MaTranTruyVet",6,10) if r[0].startswith("YC-")]
 
 R, latest, first = {}, {}, {}
 for r in sorted(history,key=lambda r: datetime.fromisoformat(r[1])):
