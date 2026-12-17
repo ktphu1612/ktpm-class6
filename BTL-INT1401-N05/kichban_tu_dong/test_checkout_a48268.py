@@ -24,7 +24,7 @@ class CheckoutFlow:
         OUT.mkdir(parents=True, exist_ok=True)
         self.wait = WebDriverWait(
             driver,
-            15,
+            30,
             poll_frequency=0.25,
             ignored_exceptions=(NoSuchElementException, StaleElementReferenceException, WebDriverException),
         )
@@ -126,17 +126,79 @@ class CheckoutFlow:
             self.d.back()
         self.at("productRV")
 
-    def fresh_start(self):
-        self.d.terminate_app(PKG)
-        self.d.activate_app(PKG)
+    def empty_cart_if_needed(self):
+        if not self.d.find_elements(By.ID, f"{PKG}:id/cartTV"):
+            return
+        self.tap("cartRL")
+        self.wait.until(
+            lambda d: d.find_elements(By.ID, f"{PKG}:id/removeBt")
+            or d.find_elements(By.ID, f"{PKG}:id/shoppingBt")
+        )
+        while self.d.find_elements(By.ID, f"{PKG}:id/removeBt"):
+            self.tap("removeBt")
+            time.sleep(0.3)
+        self.tap("shoppingBt")
         self.at("productRV")
+
+    def fresh_start(self):
+        try:
+            if self.d.current_package == PKG:
+                if not self.visible("productRV"):
+                    WebDriverWait(
+                        self.d,
+                        15,
+                        poll_frequency=0.25,
+                        ignored_exceptions=(NoSuchElementException, StaleElementReferenceException, WebDriverException),
+                    ).until(
+                        lambda d: (
+                            bool(d.find_elements(By.ID, f"{PKG}:id/productRV"))
+                            and bool(d.find_elements(By.ID, f"{PKG}:id/titleTV"))
+                        )
+                        or bool(d.find_elements(By.ID, f"{PKG}:id/menuIV"))
+                    )
+                if not self.visible("productRV") and self.visible("menuIV"):
+                    self.open_menu()
+                    catalog_items = self.d.find_elements(By.XPATH, '//*[@text="Catalog"]')
+                    if catalog_items:
+                        catalog_items[0].click()
+                    else:
+                        self.d.back()
+                    self.at("productRV")
+                if self.visible("productRV"):
+                    self.wait.until(lambda d: d.find_elements(By.ID, f"{PKG}:id/titleTV"))
+                    self.logout_if_needed()
+                    titles = [el.text.strip() for el in self.d.find_elements(By.ID, f"{PKG}:id/titleTV")]
+                    if titles and titles[0] != "Sauce Labs Backpack":
+                        self.tap("sortIV")
+                        self.wait.until(lambda d: d.find_element(By.XPATH, '//*[@text="Name - Ascending"]')).click()
+                        self.at("productRV")
+                    self.empty_cart_if_needed()
+                    return
+        except Exception:
+            pass
+        for btn_id in ("android:id/aerr_close", "android:id/button1"):
+            try:
+                btns = self.d.find_elements(By.ID, btn_id)
+                if btns:
+                    btns[0].click()
+                    time.sleep(0.3)
+            except WebDriverException:
+                pass
+        self.d.terminate_app(PKG)
+        time.sleep(0.8)
+        self.d.activate_app(PKG)
+        time.sleep(5.0)
+        WebDriverWait(
+            self.d,
+            45,
+            poll_frequency=0.5,
+            ignored_exceptions=(NoSuchElementException, StaleElementReferenceException, WebDriverException),
+        ).until(
+            lambda d: bool(d.find_elements(By.ID, f"{PKG}:id/productRV"))
+            and bool(d.find_elements(By.ID, f"{PKG}:id/titleTV"))
+        )
         self.logout_if_needed()
-        if self.d.find_elements(By.ID, f"{PKG}:id/cartTV"):
-            self.tap("cartRL")
-            while self.d.find_elements(By.ID, f"{PKG}:id/removeBt"):
-                self.tap("removeBt")
-            self.tap("shoppingBt")
-            self.at("productRV")
+        self.empty_cart_if_needed()
 
     def login_and_go_to_shipping(self, qty=1):
         self.tap("menuIV")
@@ -449,12 +511,18 @@ def test_checkout_extended_a48268(driver):
     flow.scroll_to_id("paymentBtn")
     flow.tap("paymentBtn")
     flow.scroll_to_id("fullNameErrorTV")
-    err_top = flow.visible("fullNameErrorTV") and flow.visible("address1ErrorTV") and flow.visible("cityErrorTV")
+    err_fn = flow.visible("fullNameErrorTV")
+    flow.scroll_to_id("address1ErrorTV")
+    err_a1 = flow.visible("address1ErrorTV")
+    flow.scroll_to_id("cityErrorTV")
+    err_ct = flow.visible("cityErrorTV")
+    err_top = err_fn and err_a1 and err_ct
     flow.scroll_to_id("zipErrorTV")
     err_bottom = flow.visible("zipErrorTV") and flow.visible("countryErrorTV")
-    flow.scroll_to_id("enterPaymentMethodTV")
-    if not flow.visible("enterPaymentMethodTV"):
-        flow.scroll_up(0.9)
+    for _ in range(4):
+        if flow.visible("enterPaymentMethodTV"):
+            break
+        flow.scroll_up(0.85)
     stayed_65 = flow.visible("enterPaymentMethodTV")
     tc65 = flow.record(
         "TC-65", start,

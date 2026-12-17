@@ -16,6 +16,7 @@ def driver():
         "platformName": "Android", "appium:automationName": "UiAutomator2",
         "appium:udid": os.environ["ANDROID_SERIAL"], "appium:appPackage": PKG,
         "appium:appActivity": ".view.activities.SplashActivity", "appium:appWaitActivity": ".view.activities.MainActivity",
+        "appium:appWaitDuration": 60000, "appium:uiautomator2ServerLaunchTimeout": 60000,
         "appium:noReset": True, "appium:forceAppLaunch": True,
         "appium:autoGrantPermissions": False})
     d = webdriver.Remote(os.getenv("APPIUM_URL", "http://127.0.0.1:4731"), options=options)
