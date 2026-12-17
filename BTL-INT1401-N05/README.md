@@ -38,7 +38,7 @@
 ## Tự động hóa (3A), CI/CD & Jira
 
 - **1 luồng tự động hóa & CI/CD:** Workflow `.github/workflows/n05.yml` tự động dựng máy ảo Android 14 (Google APIs), cài APK `2.3.0 (27)`, chạy `pytest` (`Appium 3.8.0` + `UiAutomator2 8.7.0`) trên mỗi Pull Request và khi merge `main`, xuất artifact `N05-API34` / `N05-main` (báo cáo HTML, JUnit XML, Allure, ảnh & log).
-- **Jira:** Liên kết ticket lỗi tổng hợp tại [NhatKy/DoiChieuJira.md](NhatKy/DoiChieuJira.md) *(đang chờ hoàn thiện khóa Jira chính thức và xác nhận giờ công cuối trước khi chốt nộp)*.
+- **Jira:** Đã tạo dự án `N05` trên [Jira Board #42](https://dinhvanthanh22032005.atlassian.net/jira/software/projects/N05/boards/42) (`5` Epic, `37` Story `YC-01..37`, `70` Task `TC-01..71` trừ `TC-26`, và `3` Bug `N05-76..78` tương ứng `BUG-02..04`; `BUG-01` ghi nhận chờ duyệt ở Story `N05-114`). Xem bảng đối chiếu tại [NhatKy/DoiChieuJira.md](NhatKy/DoiChieuJira.md).
 
 ## Chạy lại nhanh
 
