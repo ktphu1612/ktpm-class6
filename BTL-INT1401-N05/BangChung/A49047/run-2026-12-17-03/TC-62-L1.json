@@ -1,9 +1,0 @@
-{
-  "code": "TC-62",
-  "time": "2026-12-17T11:30:50",
-  "actual": "Dừng: 37.4219983; khởi động lại: 37.4219983",
-  "passed": true,
-  "screenshot": "/home/levi/Desktop/Github/ktpm-class6/BTL-INT1401-N05/BangChung/A49047/run-2026-12-17-03/TC-62-L1.png",
-  "stopped_latitude": "37.4219983",
-  "restarted_latitude": "37.4219983"
-}

@@ -1,0 +1,1 @@
+{"code": "TC-30", "time": "2026-12-17T00:45:18", "actual": "Hộp thoại 'Log Out'/'Are you sure you want to logout', nút 'CANCEL'; sau hủy menu=['Catalog', 'WebView', 'QR Code Scanner', 'Geo Location', 'Drawing', 'About', 'Reset App State', 'FingerPrint', 'Virtual USB', 'Crash app (debug)', 'Log Out']", "passed": true, "image": "anh/TC-30-L1.png"}

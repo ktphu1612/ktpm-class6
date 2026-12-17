@@ -1,9 +1,0 @@
-{
-  "code": "TC-62",
-  "time": "2026-12-17T11:19:19",
-  "actual": "Dừng: 37.4219983; khởi động lại: 37.4219983",
-  "passed": true,
-  "screenshot": "BangChung/A49047/run-2026-12-17-02/TC-62-L1.png",
-  "stopped_latitude": "37.4219983",
-  "restarted_latitude": "37.4219983"
-}

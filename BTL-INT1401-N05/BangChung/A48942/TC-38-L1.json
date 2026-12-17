@@ -1,0 +1,1 @@
+{"code": "TC-38", "time": "2026-12-17T09:45:18", "seconds": 9.568, "actual": "App crash khi chạm thẻ 2 (Sauce Labs Backpack (green)): thoát về package=com.android.launcher3 (NullPointerException ProductCatalogFragment.java:156)", "passed": false, "image": "anh/TC-38-L1.png"}

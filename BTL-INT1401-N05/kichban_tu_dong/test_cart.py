@@ -6,10 +6,9 @@ from datetime import datetime
 from pathlib import Path
 from decimal import Decimal
 import pytest
-from appium import webdriver
-from appium.options.android import UiAutomator2Options
 from appium.webdriver.common.appiumby import AppiumBy as By
 from selenium.webdriver.support.ui import WebDriverWait
+from selenium.common.exceptions import NoSuchElementException, StaleElementReferenceException
 
 PKG = "com.saucelabs.mydemoapp.android"
 OUT = Path(os.getenv("EVIDENCE_DIR", "ketqua"))
@@ -17,26 +16,12 @@ CASES = [("Black", 1, 1), ("Blue", 2, -1), ("Gray", 3, 1), ("Green", 4, -1),
          ("Blue", 1, 2), ("Green", 2, 2), ("Black", 3, -2), ("Gray", 4, -2)]
 
 
-@pytest.fixture(scope="session")
-def driver():
-    OUT.mkdir(parents=True, exist_ok=True)
-    options = UiAutomator2Options().load_capabilities({
-        "platformName": "Android", "appium:automationName": "UiAutomator2",
-        "appium:udid": os.environ["ANDROID_SERIAL"], "appium:appPackage": PKG,
-        "appium:appActivity": ".view.activities.SplashActivity", "appium:appWaitActivity": ".view.activities.MainActivity",
-        "appium:noReset": True, "appium:forceAppLaunch": True,
-        "appium:autoGrantPermissions": False})
-    d = webdriver.Remote(os.getenv("APPIUM_URL", "http://127.0.0.1:4731"), options=options)
-    try:
-        yield d
-    finally:
-        d.quit()
-
-
 class Cart:
     def __init__(self, driver):
         self.d = driver
-        self.wait = WebDriverWait(driver, 10, poll_frequency=0.25)
+        self.wait = WebDriverWait(
+            driver, 10, poll_frequency=0.25,
+            ignored_exceptions=(NoSuchElementException, StaleElementReferenceException))
 
     def at(self, key):
         return self.wait.until(lambda d: d.find_element(By.ID, PKG + ":id/" + key))
@@ -59,6 +44,7 @@ class Cart:
         return row
 
     def snapshot(self, index, start, n):
+        self.at("removeBt")
         self.wait.until(lambda d: self.at("noTV").text == str(n))
         name, qty, badge, items, unit, price = [
             self.at(k).text for k in ("titleTV", "noTV", "cartTV", "itemsTV", "priceTV", "totalPriceTV")]

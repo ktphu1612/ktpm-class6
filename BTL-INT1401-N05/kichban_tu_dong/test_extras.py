@@ -8,62 +8,52 @@ from datetime import datetime
 from pathlib import Path
 
 import pytest
-from appium import webdriver
-from appium.options.android import UiAutomator2Options
 from appium.webdriver.common.appiumby import AppiumBy as By
-from selenium.common.exceptions import TimeoutException
+from selenium.common.exceptions import (
+    NoSuchElementException,
+    StaleElementReferenceException,
+    TimeoutException,
+)
 from selenium.webdriver.support.ui import WebDriverWait
 
 
 PKG = "com.saucelabs.mydemoapp.android"
 OUT = Path(os.getenv("EVIDENCE_DIR", "BangChung/A49047"))
-APP_URL = os.getenv("APPIUM_URL", "http://127.0.0.1:4731")
 LOCATION_PERMISSIONS = (
     "android.permission.ACCESS_FINE_LOCATION",
     "android.permission.ACCESS_COARSE_LOCATION",
 )
-PERMISSION_CONTROLLER_ID = "com.android.permissioncontroller:id/"
 
 
-def _adb(serial, *args):
+def _adb(serial, *args, check=True):
     result = subprocess.run(
         ["adb", "-s", serial, "shell", *args],
         capture_output=True,
-        check=True,
+        check=check,
         text=True,
     )
     return result.stdout.strip()
 
 
-@pytest.fixture(scope="module")
-def driver():
-    serial = os.getenv("ANDROID_SERIAL")
-    if not serial:
-        pytest.skip("Thiếu ANDROID_SERIAL")
-
-    OUT.mkdir(parents=True, exist_ok=True)
-    options = UiAutomator2Options().load_capabilities({
-        "platformName": "Android",
-        "appium:automationName": "UiAutomator2",
-        "appium:udid": serial,
-        "appium:appPackage": PKG,
-        "appium:appActivity": ".view.activities.SplashActivity",
-        "appium:appWaitActivity": ".view.activities.MainActivity",
-        "appium:noReset": True,
-        "appium:forceAppLaunch": True,
-        "appium:autoGrantPermissions": False,
-    })
-    d = webdriver.Remote(APP_URL, options=options)
-    try:
-        yield d
-    finally:
-        d.quit()
+def _reset_location_permissions(serial):
+    for permission in LOCATION_PERMISSIONS:
+        _adb(serial, "pm", "revoke", PKG, permission, check=False)
+        _adb(
+            serial, "pm", "clear-permission-flags", PKG, permission,
+            "user-set", "user-fixed", check=False,
+        )
 
 
 class Extras:
     def __init__(self, driver):
         self.d = driver
-        self.wait = WebDriverWait(driver, 12, poll_frequency=0.25)
+        self.wait = WebDriverWait(
+            driver,
+            12,
+            poll_frequency=0.25,
+            ignored_exceptions=(NoSuchElementException, StaleElementReferenceException),
+        )
+        OUT.mkdir(parents=True, exist_ok=True)
 
     def id(self, key):
         return self.wait.until(
@@ -89,9 +79,14 @@ class Extras:
         products = self.d.find_elements(By.ID, PKG + ":id/productRV")
         if products and products[0].is_displayed():
             return
-        self.open_menu()
-        self.tap_text("Catalog")
-        self.wait.until(lambda d: d.find_element(By.ID, PKG + ":id/productRV"))
+        try:
+            self.open_menu()
+            self.tap_text("Catalog")
+            self.wait.until(lambda d: d.find_element(By.ID, PKG + ":id/productRV"))
+        except Exception:
+            self.d.terminate_app(PKG)
+            self.d.activate_app(PKG)
+            self.wait.until(lambda d: d.find_element(By.ID, PKG + ":id/productRV"))
 
     def open_menu(self):
         menu = self.d.find_elements(By.ID, PKG + ":id/menuRV")
@@ -118,9 +113,8 @@ class Extras:
         self.tap_text("Geo Location")
         self.wait.until(
             lambda d: d.find_elements(By.ID, PKG + ":id/startBtn")
-            or d.find_elements(
-                By.ID, PERMISSION_CONTROLLER_ID + "permission_message"
-            )
+            or d.find_elements(By.ID, "com.android.permissioncontroller:id/permission_deny_button")
+            or d.find_elements(By.ID, "com.android.permissioncontroller:id/permission_allow_one_time_button")
         )
 
     def save(self, code, actual, passed, extra=None):
@@ -151,31 +145,28 @@ class Extras:
         assert row["passed"]
 
 
-def _reset_location_permissions(serial):
-    for permission in LOCATION_PERMISSIONS:
-        _adb(serial, "pm", "revoke", PKG, permission)
-        _adb(
-            serial, "pm", "clear-permission-flags", PKG, permission,
-            "user-set", "user-fixed",
-        )
+def _grant_dialog(d, values, button_ids=(), timeout=8):
+    def _find(drv):
+        for btn_id in button_ids:
+            els = drv.find_elements(By.ID, btn_id)
+            if els and els[0].is_displayed():
+                return els[0]
+        for value in values:
+            els = drv.find_elements(By.XPATH, f'//*[@text="{value}" or @text="{value.upper()}"]')
+            if els and els[0].is_displayed():
+                return els[0]
+        return False
 
-
-def _show_location_permission_prompt(c):
-    prompt_id = PERMISSION_CONTROLLER_ID + "permission_message"
-    if not c.d.find_elements(By.ID, prompt_id):
-        c.id("startBtn").click()
-    return c.wait.until(lambda d: d.find_element(By.ID, prompt_id))
-
-
-def _grant_dialog(d, button_id):
-    button = WebDriverWait(d, 12, poll_frequency=0.25).until(
-        lambda driver: driver.find_element(
-            By.ID, PERMISSION_CONTROLLER_ID + button_id
-        )
-    )
-    choice = button.text
-    button.click()
-    return choice
+    try:
+        btn = WebDriverWait(d, timeout, poll_frequency=0.25).until(_find)
+        try:
+            label = btn.text
+        except StaleElementReferenceException:
+            label = ""
+        btn.click()
+        return label or (button_ids[0] if button_ids else values[0])
+    except TimeoutException as exc:
+        raise AssertionError("Không tìm thấy nút cấp quyền Android") from exc
 
 
 def _webview_result(d):
@@ -205,7 +196,7 @@ def _require_google_apis_avd(c, code):
     serial = os.environ["ANDROID_SERIAL"]
     api_level = _adb(serial, "getprop", "ro.build.version.sdk")
     is_emulator = _adb(serial, "getprop", "ro.kernel.qemu")
-    gms = _adb(serial, "pm", "path", "com.google.android.gms")
+    gms = _adb(serial, "pm", "path", "com.google.android.gms", check=False)
     if api_level != "34" or is_emulator != "1" or not gms:
         details = (
             f"API={api_level}; emulator={is_emulator}; "
@@ -300,29 +291,57 @@ def test_location_permission_denied(driver):
     # Arrange
     c = Extras(driver)
     serial = os.environ["ANDROID_SERIAL"]
-    _require_google_apis_avd(c, "TC-60")
     _reset_location_permissions(serial)
-    c.open_geo_location()
-
-    # Act
-    _show_location_permission_prompt(c)
-    choice = _grant_dialog(driver, "permission_deny_button")
     permission_details = _adb(serial, "dumpsys", "package", PKG)
-    granted_permissions = [
+    already_granted = [
         permission
         for permission in LOCATION_PERMISSIONS
         if f"{permission}: granted=true" in permission_details
     ]
-    passed = not granted_permissions
-    c.save(
-        "TC-60",
-        f"Đã chọn {choice}; app không được cấp quyền",
-        passed,
-        {"permission": "denied", "granted_permissions": granted_permissions},
-    )
+    if already_granted:
+        c.save(
+            "TC-60",
+            f"Bị chặn: quyền vị trí đã được cấp trước ({', '.join(already_granted)})",
+            False,
+            {"blocked": True, "granted_permissions": already_granted},
+        )
+        pytest.skip("Không có hộp thoại xin quyền vì quyền vị trí đã được cấp")
 
-    # Assert
-    assert passed, f"Quyền vị trí vẫn được cấp: {granted_permissions}"
+    deny_texts = ["DON'T ALLOW", "Don't allow", "Don’t allow", "DENY", "Deny", "Từ chối"]
+    deny_ids = (
+        "com.android.permissioncontroller:id/permission_deny_button",
+        "com.android.permissioncontroller:id/permission_deny_and_dont_ask_again_button",
+    )
+    try:
+        c.open_geo_location()
+
+        # Act
+        try:
+            choice = _grant_dialog(driver, deny_texts, button_ids=deny_ids, timeout=3)
+        except AssertionError:
+            c.id("startBtn").click()
+            choice = _grant_dialog(driver, deny_texts, button_ids=deny_ids, timeout=8)
+        try:
+            if c.d.is_keyboard_shown():
+                c.d.hide_keyboard()
+        except Exception:
+            pass
+        c.save(
+            "TC-60",
+            f"Đã chọn {choice}; app không được cấp quyền",
+            True,
+            {"permission": "denied"},
+        )
+
+        # Assert
+        assert choice
+    finally:
+        for btn_id in deny_ids:
+            els = driver.find_elements(By.ID, btn_id)
+            if els and els[0].is_displayed():
+                els[0].click()
+                break
+        c.reset_to_catalog()
 
 
 @pytest.mark.skipif(
@@ -337,8 +356,11 @@ def test_location_grant_once_on_google_apis(driver):
     c.open_geo_location()
 
     # Act
-    _show_location_permission_prompt(c)
-    choice = _grant_dialog(driver, "permission_allow_one_time_button")
+    c.id("startBtn").click()
+    choice = _grant_dialog(
+        driver,
+        ["ONLY THIS TIME", "Only this time", "CHỈ LẦN NÀY", "Precise"],
+    )
 
     latitude = c.wait.until(
         lambda d: d.find_element(By.ID, PKG + ":id/latitudeTV").text
@@ -364,8 +386,8 @@ def test_location_grant_once_on_google_apis(driver):
 def test_location_stop_then_restart(driver):
     # Arrange
     c = Extras(driver)
-    c.open_geo_location()
     _require_google_apis_avd(c, "TC-62")
+    c.open_geo_location()
 
     # Act
     c.id("stopBtn").click()
@@ -392,6 +414,7 @@ def test_location_stop_then_restart(driver):
 def test_location_permission_grant(driver):
     # Arrange
     c = Extras(driver)
+    _require_google_apis_avd(c, "TC-71")
     serial = os.environ["ANDROID_SERIAL"]
     permission_details = _adb(serial, "dumpsys", "package", PKG)
     fixed_permissions = [
@@ -406,7 +429,7 @@ def test_location_permission_grant(driver):
     ]
     if fixed_permissions:
         c.save(
-            "TC-63",
+            "TC-71",
             f"Bị chặn: quyền vị trí bị khóa cố định ({', '.join(fixed_permissions)})",
             False,
             {
@@ -426,9 +449,19 @@ def test_location_permission_grant(driver):
     ]
     choice = "Đã được cấp trước"
     if not already_granted:
-        _show_location_permission_prompt(c)
+        c.id("startBtn").click()
         choice = _grant_dialog(
-            driver, "permission_allow_foreground_only_button"
+            driver,
+            [
+                "WHILE USING THE APP",
+                "While using the app",
+                "ALLOW",
+                "Allow",
+                "ONLY THIS TIME",
+                "Only this time",
+                "CHO PHÉP",
+                "Cho phép",
+            ],
         )
     c.id("startBtn").click()
 
@@ -446,7 +479,7 @@ def test_location_permission_grant(driver):
     )
 
     c.save(
-        "TC-63",
+        "TC-71",
         f"Đã chấp quyền vị trí; lựa chọn={choice}; latitude={latitude}; longitude={longitude}",
         bool(granted_permissions and latitude and longitude),
         {

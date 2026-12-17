@@ -1,0 +1,39 @@
+=== BÁO CÁO LỖI: BUG-A48268-01 ===
+Người phát hiện : Đinh Văn Thanh (A48268) - Nhóm N05 (INT1401)
+Hệ thống        : Sauce Labs My Demo App Android 2.3.0 (27)
+SHA-256 APK     : bd3a3d6f2d50e076b2701ed2cc6a0ca82157b40a7033cf5be9f5d084b6591ec8
+Môi trường      : Test • Android 11 API 30 • google_apis x86 • 1080 × 2340
+Yêu cầu liên quan: YC-27 (Thanh toán thẻ)
+Mức nghiêm trọng: Cao | Độ ưu tiên: Cao
+Trạng thái      : Mới (đã báo lỗi, sẵn sàng tạo ticket Bug trên Jira)
+
+--- Lượt chạy L1 (TC-49) ---
+Thời điểm       : 2026-12-16T21:48:36
+Thời lượng      : 16.901 s
+Đầu vào         : Name='Dinh Van Thanh', Card='4111111111111111', Expiration='1320', CVV='123'
+Quan sát thực tế: Vẫn mở Review your order với 'Exp: 1'
+Ảnh bằng chứng  : anh/TC-49-L1.png · anh/BUG-A48268-01.png
+
+--- Lượt chạy L1 (TC-66) ---
+Thời điểm       : 2026-12-16T22:02:51
+Thời lượng      : 23.882 s
+Đầu vào         : Name='Dinh Van Thanh', Card='4111111111111111', Expiration='0120' (01/20), CVV='1234'->'123'
+Quan sát thực tế: CVV nhập '1234' còn '123', hạn nhập '01/20', mở Review với 'Exp: 01/20'
+Ảnh bằng chứng  : anh/TC-66-L1.png
+
+--- Đối chiếu mã nguồn (v2.3.0) ---
+1) app/src/main/java/com/saucelabs/mydemoapp/android/view/fragments/CheckoutFragment.java (dòng 381–393):
+   if (binding.expirationDateET.getText().toString().trim().length() == 0) {
+       binding.expirationDateIV.setVisibility(View.VISIBLE);
+       binding.expirationDateErrorTV.setVisibility(View.VISIBLE);
+       ...
+   }
+   -> Hàm validate() CHỈ kiểm tra chuỗi rỗng, không kiểm tra độ dài tối thiểu MM/YY (5 ký tự) và không kiểm tra ngày đã hết hạn (MM/YY < ngày hiện tại).
+2) CreditCardDateEditText (com.uphyca.creditcardedittext):
+   -> Khi nhập '1320', InputFilter từ chối ký tự '3' nên ô giữ lại '1', sau đó CheckoutFragment vẫn cho phép đi tiếp tới Review your order với 'Exp: 1'.
+   -> Khi nhập '0120', ô định dạng thành '01/20' (đã quá hạn) và CheckoutFragment cho phép đi tiếp tới Review your order với 'Exp: 01/20'.
+3) Ghi chú phụ ở TC-48 (dòng 367–379 CheckoutFragment.java):
+   if (binding.cardNumberET.getText().toString().trim().length() == 0) {
+       binding.cardNumberErrorIV.setVisibility(View.VISIBLE);
+       binding.cardNumberTV.setVisibility(View.VISIBLE); // Lỗi tham chiếu nhãn cardNumberTV thay vì cardNumberErrorTV
+   }

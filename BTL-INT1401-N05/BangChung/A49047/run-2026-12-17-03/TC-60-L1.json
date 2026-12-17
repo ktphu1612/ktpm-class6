@@ -1,9 +1,0 @@
-{
-  "code": "TC-60",
-  "time": "2026-12-17T11:30:07",
-  "actual": "Đã chọn Don’t allow; app không được cấp quyền",
-  "passed": true,
-  "screenshot": "/home/levi/Desktop/Github/ktpm-class6/BTL-INT1401-N05/BangChung/A49047/run-2026-12-17-03/TC-60-L1.png",
-  "permission": "denied",
-  "granted_permissions": []
-}
