@@ -1,0 +1,9 @@
+{
+  "code": "TC-58",
+  "time": "2026-12-17T11:45:22",
+  "actual": "net::ERR_NAME_NOT_RESOLVED",
+  "passed": false,
+  "screenshot": "anh/TC-58-L1.png",
+  "blocked": true,
+  "reason": "Lỗi phân giải DNS"
+}

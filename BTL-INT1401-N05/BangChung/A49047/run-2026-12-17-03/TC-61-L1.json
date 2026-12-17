@@ -1,0 +1,10 @@
+{
+  "code": "TC-61",
+  "time": "2026-12-17T11:30:29",
+  "actual": "Cấp quyền=Only this time; latitude=37.4219983; longitude=-122.084",
+  "passed": true,
+  "screenshot": "/home/levi/Desktop/Github/ktpm-class6/BTL-INT1401-N05/BangChung/A49047/run-2026-12-17-03/TC-61-L1.png",
+  "permission": "Only this time",
+  "latitude": "37.4219983",
+  "longitude": "-122.084"
+}
