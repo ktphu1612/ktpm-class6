@@ -403,7 +403,7 @@ def test_location_stop_then_restart(driver):
 def test_location_permission_grant(driver):
     # Arrange
     c = Extras(driver)
-    _require_google_apis_avd(c, "TC-63")
+    _require_google_apis_avd(c, "TC-71")
     serial = os.environ["ANDROID_SERIAL"]
     permission_details = _adb(serial, "dumpsys", "package", PKG)
     fixed_permissions = [
@@ -418,7 +418,7 @@ def test_location_permission_grant(driver):
     ]
     if fixed_permissions:
         c.save(
-            "TC-63",
+            "TC-71",
             f"Bị chặn: quyền vị trí bị khóa cố định ({', '.join(fixed_permissions)})",
             False,
             {
@@ -468,7 +468,7 @@ def test_location_permission_grant(driver):
     )
 
     c.save(
-        "TC-63",
+        "TC-71",
         f"Đã chấp quyền vị trí; lựa chọn={choice}; latitude={latitude}; longitude={longitude}",
         bool(granted_permissions and latitude and longitude),
         {

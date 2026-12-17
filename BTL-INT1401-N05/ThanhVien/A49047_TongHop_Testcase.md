@@ -10,7 +10,7 @@
 
 **Phạm vi:** Đánh giá, WebView, vị trí
 
-**Mã kiểm thử:** TC-54 đến TC-63
+**Mã kiểm thử:** TC-54 đến TC-71
 
 **Ngày dữ liệu L1 gần nhất:** 16/12/2026–17/12/2026
 
@@ -114,7 +114,7 @@ Xác minh ba cụm chức năng được phân công: đánh giá sản phẩm b
 | Công việc | Người phụ trách | Thời gian |
 |---|---|---|
 | Đặc tả YC-31–YC-36 | Lê Văn Việt | 16/12/2026 |
-| Thiết kế KB-18–KB-20 và TC-54–TC-63 | Lê Văn Việt | 16/12/2026 |
+| Thiết kế KB-18–KB-20 và TC-54–TC-71 | Lê Văn Việt | 16/12/2026 |
 | Viết KBA-13 | Lê Văn Việt | 16/12/2026 |
 | Chạy và ghi bằng chứng L1 | Lê Văn Việt | 16/12/2026–17/12/2026 |
 
@@ -125,7 +125,7 @@ Xác minh ba cụm chức năng được phân công: đánh giá sản phẩm b
 | Quyền Android đã được cấp trước | Kiểm tra `dumpsys package` trước khi chạy | Thu hồi quyền và ghi rõ lượt bị chặn |
 | Thiếu Google Play Services | Kiểm tra GMS và phiên bản Android | Chỉ chạy TC-61/TC-62 trên AVD Google APIs |
 | DNS/mạng không ổn định | Tách lỗi xác thực khỏi lỗi mạng | Ghi “Bị chặn do DNS”, không kết luận HTTP |
-| Quyền bị khóa `USER_FIXED` | Ghi trạng thái Android trước khi chạy | Chuyển sang TC-63 khác; không giả lập đạt |
+| Quyền bị khóa `USER_FIXED` | Ghi trạng thái Android trước khi chạy | Chuyển sang TC-71 khác; không giả lập đạt |
 | YC-31/YC-32 thiếu yêu cầu chính thức | Trỏ căn cứ về quan sát và nguồn APK | Hỏi chủ hệ thống trước khi kết luận lỗi |
 
 ### 15. Sản phẩm nộp
@@ -153,7 +153,7 @@ Xác minh ba cụm chức năng được phân công: đánh giá sản phẩm b
 |---|---|---|---|---|---|---|---|
 | PT-18 | YC-31, YC-32 | Số sao được chọn | 1 sao đến 5 sao | 0 sao, hơn 5 sao | 1 và 5 | 1, 5 | TC-54, TC-55, TC-56 |
 | PT-19 | YC-33, YC-34 | Chuỗi URL | Chuỗi HTTPS hợp lệ | Chuỗi rỗng, HTTP, sai định dạng | Chuỗi rỗng và ví dụ HTTP/HTTPS | `""`, `http://example.com`, `https://example.com` | TC-57, TC-58, TC-59 |
-| PT-20 | YC-35, YC-36 | Quyền và dịch vụ vị trí | Từ chối, Allow only this time, GMS khả dụng | GMS không khả dụng, quyền bị khóa | Trạng thái quyền ban đầu và sau Start/Stop | deny; allow one time; stop/start | TC-60, TC-61, TC-62, TC-63 |
+| PT-20 | YC-35, YC-36 | Quyền và dịch vụ vị trí | Từ chối, Allow only this time, GMS khả dụng | GMS không khả dụng, quyền bị khóa | Trạng thái quyền ban đầu và sau Start/Stop | deny; allow one time; stop/start | TC-60, TC-61, TC-62, TC-71 |
 
 ---
 
@@ -170,7 +170,7 @@ Xác minh ba cụm chức năng được phân công: đánh giá sản phẩm b
 | TC-60 | KB-20 | YC-35 | PT-20 | Từ chối quyền vị trí | Quyền chưa cấp | Từ chối quyền | Chạm Start Observing → chọn từ chối → đọc trạng thái | Quyền bị từ chối; ứng dụng không cấp quyền ngầm | Khôi phục quyền, đóng màn hình |
 | TC-61 | KB-20 | YC-35 | PT-20 | Cấp một lần trên Google APIs | AVD Android 14 Google APIs, GMS hoạt động | Tọa độ giả lập | Cài quyền chưa cấp → chạm Start → chọn Allow only this time → ghi tọa độ | Quyền được cấp một lần, tọa độ được cập nhật | Thu hồi quyền và dừng quan sát |
 | TC-62 | KB-20 | YC-36 | PT-20 | Dừng rồi bật lại theo dõi | AVD Android 14 Google APIs, GMS hoạt động | Tọa độ trước/sau | Chạm Stop → ghi trạng thái → chạm Start → ghi tọa độ mới | Dừng khi Stop; bắt đầu lại sau Start | Thu hồi quyền |
-| TC-63 | KB-20 | YC-35 | PT-20 | Cấp quyền vị trí | Quyền đã được cấp hoặc bị khóa theo trạng thái Android | Fine và Coarse location permission | Mở Geo Location → kiểm tra quyền → chạm Start → ghi tọa độ | Quyền được cấp hoặc trạng thái bị khóa được ghi rõ; tọa độ cập nhật khi có quyền | Thu hồi quyền và dừng quan sát |
+| TC-71 | KB-20 | YC-35 | PT-20 | Cấp quyền vị trí | Quyền đã được cấp hoặc bị khóa theo trạng thái Android | Fine và Coarse location permission | Mở Geo Location → kiểm tra quyền → chạm Start → ghi tọa độ | Quyền được cấp hoặc trạng thái bị khóa được ghi rõ; tọa độ cập nhật khi có quyền | Thu hồi quyền và dừng quan sát |
 
 ---
 
@@ -180,7 +180,7 @@ Xác minh ba cụm chức năng được phân công: đánh giá sản phẩm b
 |---|---|---|---|---|---|---|---|
 | DL-20 | Dữ liệu đánh giá | TC-54, TC-55, TC-56 | Chi tiết Backpack | Chi tiết Backpack; 1 sao và 5 sao | Sao bằng state local | Quay lại Catalog | Không |
 | DL-21 | Dữ liệu URL | TC-57, TC-58, TC-59 | WebView | Chuỗi rỗng, HTTP và HTTPS | Nhập bằng Appium | Clear URL, quay menu | Không |
-| DL-22 | Dữ liệu định vị | TC-60, TC-61, TC-62, TC-63 | Geo Location | Tọa độ giả lập Google APIs | Cấu hình ADB `emu geo fix` | Thu hồi quyền và Stop Observing | Không |
+| DL-22 | Dữ liệu định vị | TC-60, TC-61, TC-62, TC-71 | Geo Location | Tọa độ giả lập Google APIs | Cấu hình ADB `emu geo fix` | Thu hồi quyền và Stop Observing | Không |
 
 ---
 
@@ -190,7 +190,7 @@ Xác minh ba cụm chức năng được phân công: đánh giá sản phẩm b
 |---:|---|---|---|---|---:|---|---|
 | 20 | Đánh giá | TC-54, TC-55, TC-56 | App đã khởi động, mở Catalog | DL-20 | 8 phút | Tay/Appium | Đóng dialog, về Catalog |
 | 21 | WebView | TC-57, TC-58, TC-59 | App đã khởi động, có mạng khi chạy HTTPS | DL-21 | 8 phút | Tay/Appium | Clear URL, quay menu |
-| 22 | Vị trí | TC-60, TC-61, TC-62, TC-63 | TC-60 dùng default; TC-61/62 cần Google APIs với GMS | DL-22 | 12 phút | Tay/Appium | Dừng quan sát, thu hồi quyền |
+| 22 | Vị trí | TC-60, TC-61, TC-62, TC-71 | TC-60 dùng default; TC-61/62 cần Google APIs với GMS | DL-22 | 12 phút | Tay/Appium | Dừng quan sát, thu hồi quyền |
 
 **Lệnh chạy tự động:**
 
@@ -221,7 +221,7 @@ EVIDENCE_DIR=BangChung/A49047/<run-folder>
 | L1 | 16/12/2026 22:29:06 | TC-60 | 2.3.0 (27) | Android 15/API 35; CPH2531; Appium 3.8.0 | Quyền Fine/Coarse đã được cấp trước; không hiện hộp thoại | Bị chặn | — | [TC-60-L1.png](../BangChung/A49047/run-2026-12-16-05/TC-60-L1.png) |
 | L1 | 16/12/2026 22:29:14 | TC-61 | 2.3.0 (27) | Android 15/API 35; CPH2531; GMS có sẵn; Appium 3.8.0 | Cần AVD Android 14 Google APIs; thiết bị hiện tại là điện thoại vật lý | Bị chặn | — | [TC-61-L1.png](../BangChung/A49047/run-2026-12-16-05/TC-61-L1.png) |
 | L1 | 16/12/2026 22:29:21 | TC-62 | 2.3.0 (27) | Android 15/API 35; CPH2531; GMS có sẵn; Appium 3.8.0 | Cần AVD Android 14 Google APIs; thiết bị hiện tại là điện thoại vật lý | Bị chặn | — | [TC-62-L1.png](../BangChung/A49047/run-2026-12-16-05/TC-62-L1.png) |
-| L1 | 17/12/2026 01:32:34 | TC-63 | 2.3.0 (27) | Android 15/API 35; CPH2531; quyền đã được cấp; Appium 3.8.0 | latitude `20.9069337`; longitude `105.6447159` | Đạt | — | [TC-63-L1-02.png](../BangChung/A49047/TC-63-L1-02.png) |
+| L1 | 17/12/2026 01:32:34 | TC-71 | 2.3.0 (27) | Android 15/API 35; CPH2531; quyền đã được cấp; Appium 3.8.0 | latitude `20.9069337`; longitude `105.6447159` | Đạt | — | [TC-71-L1-02.png](../BangChung/A49047/TC-71-L1-02.png) |
 
 **Tổng lượt trong bảng trên:** 10 ca/đợt ghi nhận; 6 Đạt, 4 Bị chặn.
 
@@ -256,7 +256,7 @@ Các trường BUG-01 trong workbook tổng hợp nên ghi:
 | RT-01 | Quyền vị trí đã được cấp trước | Môi trường | Kiểm tra `dumpsys package` | Thu hồi quyền nếu có thể và ghi lại |
 | RT-02 | Thiếu Google Play Services/GMS | Môi trường | Chạy trên AVD Google APIs | Dừng TC-61/TC-62 và ghi bị chặn |
 | RT-03 | DNS làm sai khác HTTP/HTTPS | Mạng | Kiểm tra kết nối và tách loại lỗi | Ghi riêng DNS, không kết luận lỗi xác thực |
-| RT-04 | Quyền bị khóa `USER_FIXED` | Môi trường | Ghi trạng thái quyền trước chạy | Không ép cấp quyền; ghi TC-63 bị chặn |
+| RT-04 | Quyền bị khóa `USER_FIXED` | Môi trường | Ghi trạng thái quyền trước chạy | Không ép cấp quyền; ghi TC-71 bị chặn |
 | RT-05 | Kết luận sai yêu cầu đánh giá | Căn cứ yêu cầu | Đối chiếu nguồn APK/quan sát | Hỏi chủ hệ thống trước khi kết luận |
 
 ### Chỉ số tự động có thể xác định
@@ -282,7 +282,7 @@ Các trường BUG-01 trong workbook tổng hợp nên ghi:
 
 | Mã | Tên kịch bản | Ca phủ | Công cụ | Tệp | Lệnh chạy | Tiền điều kiện | Dữ liệu | Kiểm tra |
 |---|---|---|---|---|---|---|---|---|
-| KBA-13 | Extras — đánh giá, WebView, vị trí | TC-54–TC-63 | Python 3.12; pytest 8.4.2; Appium-Python-Client 6.0.8; UiAutomator2 8.7.0 | [test_extras.py](../kichban_tu_dong/test_extras.py) | `python -m pytest kichban_tu_dong/test_extras.py -v` | `ANDROID_SERIAL`, Appium, EVIDENCE_DIR; TC-61/62 cần AVD Android 14 Google APIs | `example.com`; tọa độ giả lập | Arrange–Act–Assert; resource-id; screenshot; JSON |
+| KBA-13 | Extras — đánh giá, WebView, vị trí | TC-54–TC-71 | Python 3.12; pytest 8.4.2; Appium-Python-Client 6.0.8; UiAutomator2 8.7.0 | [test_extras.py](../kichban_tu_dong/test_extras.py) | `python -m pytest kichban_tu_dong/test_extras.py -v` | `ANDROID_SERIAL`, Appium, EVIDENCE_DIR; TC-61/62 cần AVD Android 14 Google APIs | `example.com`; tọa độ giả lập | Arrange–Act–Assert; resource-id; screenshot; JSON |
 
 **Lượt chạy gần nhất:** 2 lượt ghi trong danh mục, 6 ca đạt, 4 ca bị chặn/skip.
 
@@ -300,7 +300,7 @@ Các trường BUG-01 trong workbook tổng hợp nên ghi:
 | YC-32 | Đánh giá | KB-18 | PT-18 | TC-56 | Có | Đạt | — | Có |
 | YC-33 | WebView | KB-19 | PT-19 | TC-57, TC-58 | Có | TC-57 đạt; TC-58 bị chặn do DNS | — | Có |
 | YC-34 | WebView | KB-19 | PT-19 | TC-59 | Có | Đạt | — | Có |
-| YC-35 | Vị trí | KB-20 | PT-20 | TC-60, TC-61, TC-63 | Có | TC-60 và TC-61 bị chặn; TC-63 đạt | — | Có |
+| YC-35 | Vị trí | KB-20 | PT-20 | TC-60, TC-61, TC-71 | Có | TC-60 và TC-61 bị chặn; TC-71 đạt | — | Có |
 | YC-36 | Vị trí | KB-20 | PT-20 | TC-62 | Có | Bị chặn do cần AVD Android 14 Google APIs | BUG-01 ghi trùng; chờ xác nhận | Có |
 
 ---
@@ -330,7 +330,7 @@ Các trường BUG-01 trong workbook tổng hợp nên ghi:
 - URL rỗng, HTTP và HTTPS.
 - Quyền vị trí Fine/Coarse.
 - Cấp quyền, trạng thái quyền đã cấp và Start/Stop Observing.
-- TC-63 đã xác minh cập nhật latitude/longitude khi quyền đã được cấp.
+- TC-71 đã xác minh cập nhật latitude/longitude khi quyền đã được cấp.
 
 ### 5. Phạm vi chưa kiểm thử và lý do
 
@@ -358,7 +358,7 @@ Các trường BUG-01 trong workbook tổng hợp nên ghi:
 
 - Trong phạm vi đã kiểm thử, đánh giá sao, đóng hộp thoại, URL rỗng và trang HTTPS hoạt động trong các ca không bị chặn.
 - Không nên phát hành kết luận “không có lỗi” cho cụm vị trí: TC-61/TC-62 chưa chạy trên môi trường bắt buộc và TC-60 chưa kiểm tra trạng thái từ chối khi quyền chưa cấp.
-- Ghi nhận TC-63 đạt sau khi quyền đã được cấp và app cập nhật tọa độ.
+- Ghi nhận TC-71 đạt sau khi quyền đã được cấp và app cập nhật tọa độ.
 
 ### 9. Ba lỗi đáng chú ý nhất và lý do chọn
 
@@ -385,7 +385,7 @@ Workbook chưa xác nhận lỗi nào ở sheet 11 nên không thể liệt kê 
 ### 12. Điều làm khác khi kiểm thử lại
 
 - Chuẩn bị trạng thái quyền trong ADB trước mỗi ca.
-- Chạy TC-60 và TC-63 ở thiết bị sạch.
+- Chạy TC-60 và TC-71 ở thiết bị sạch.
 - Dành một AVD Android 14 Google APIs riêng cho TC-61/TC-62.
 - Kiểm tra DNS trước TC-58.
 - Ghi một dòng kết quả mới cho mỗi lượt chạy lại thay vì ghi đè lượt cũ.
