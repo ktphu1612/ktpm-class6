@@ -1,0 +1,39 @@
+=== NHẬT KÝ ĐỐI CHIẾU MÃ NGUỒN & UI RESOURCE (A48268 - v2.3.0 build 27) ===
+Hệ thống: Sauce Labs My Demo App Android 2.3.0 (27)
+Cụm chức năng: Giao hàng (YC-25, YC-26), Thanh toán (YC-27, YC-28), Xác nhận đơn (YC-29, YC-30)
+
+1. CheckoutInfoFragment.java & fragment_checkout_info.xml (Giao hàng)
+   - Trường bắt buộc (validate .trim().length() == 0):
+     fullNameET, address1ET, cityET, zipET (inputType=number), countryET
+   - Trường tùy chọn: address2ET, stateET
+   - Nhãn lỗi: fullNameErrorTV, address1ErrorTV, cityErrorTV, zipErrorTV, countryErrorTV
+     * Lưu ý UI thực tế: countryErrorTV có text bị cắt trong strings/layout là "Please provide your".
+   - Nút tiếp tục: paymentBtn ("To Payment") -> MainActivity.FRAGMENT_CHECKOUT
+
+2. CheckoutFragment.java & fragment_checkout.xml (Thanh toán)
+   - Trường thẻ bắt buộc (validate .trim().length() == 0):
+     nameET, cardNumberET (CreditCardNumberEditText), expirationDateET (CreditCardDateEditText), securityCodeET (maxLength=3)
+   - Lỗi mã nguồn tại cardNumberET (dòng 367–379):
+     Bật cardNumberErrorIV (biểu tượng chấm than) và cardNumberTV (nhãn tiêu đề) thay vì cardNumberErrorTV ("Value looks invalid.").
+   - Checkbox Billing Address: billingAddressCB (mặc định checked=true).
+     Khi bỏ tích, hiện checkoutInfoCL với 5 trường bắt buộc infoValidation() tương tự màn Giao hàng.
+   - Nút tiếp tục: paymentBtn ("Review Order") -> MainActivity.FRAGMENT_PLACE_ORDER
+
+3. PlaceOrderFragment.java & fragment_place_order.xml (Xem lại & Xác nhận đơn)
+   - Địa chỉ giao hàng: fullNameTV, addressTV, cityTV ("City, State"), countryTV ("Country, Zip")
+   - Thanh toán: cardHolderTV, cardNumberTV, expirationDateTV ("Exp: MM/yy"), billingAddressTV
+   - Giao hàng chuẩn: dhlTV ("DHL Standard Delivery"), amountTV ("$5.99")
+   - Tổng đơn (dòng 68): ST.CURRENCY + " " + String.format("%.2f", ST.getTotalPrice(ST.cartItemList) + 5.99)
+   - Nút đặt đơn: paymentBtn ("Place Order") -> MainActivity.FRAGMENT_CHECKOUT_COMPLETE
+
+4. CheckoutCompleteFragment.java & fragment_checkout_complete.xml
+   - Tiêu đề: completeTV ("Checkout Complete"), thankYouTV ("Thank you for your order")
+   - Nút quay lại: shoopingBt ("Continue Shopping" - lưu ý ID có 2 chữ 'o')
+     Khi bấm: ST.cartItemList = new ArrayList<>(); startActivity(MainActivity, CLEAR_BACK_STACK).
+
+5. ProductCatalogFragment.java (phát hiện khi thiết kế TC-70)
+   - Dòng 131–145: khai báo Integer[] meta = new Integer[]{0, null, 2, 3, 4, 5}.
+   - Khi chọn vị trí thứ 2 (position == 1, ứng với Bike Light ở chế độ Price - Ascending),
+     meta[1].intValue() gây NullPointerException có chủ đích của app demo.
+   - Chọn Sauce Labs Onesie ($7.99) ở position == 0 (meta[0] = 0) kết hợp Backpack ($29.99)
+     cho phép kiểm thử cộng 2 loại sản phẩm khác nhau ($43.97) ổn định.
