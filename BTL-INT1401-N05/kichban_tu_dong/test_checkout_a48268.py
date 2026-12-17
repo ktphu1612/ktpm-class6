@@ -179,10 +179,10 @@ def test_checkout_a48268(driver):
     start = time.monotonic()
     flow.scroll_down(0.8)
     flow.tap("paymentBtn")
-    stayed_shipping = flow.visible("enterShippingAddressTV")
     err_zip = flow.visible("zipErrorTV")
     err_country = flow.visible("countryErrorTV")
     flow.scroll_up(0.8)
+    stayed_shipping = flow.visible("enterShippingAddressTV")
     err_name = flow.visible("fullNameErrorTV")
     err_addr1 = flow.visible("address1ErrorTV")
     err_city = flow.visible("cityErrorTV")
@@ -201,10 +201,10 @@ def test_checkout_a48268(driver):
     flow.fill("countryET", shipping_partial["countryET"], scroll=True)
     flow.scroll_down(0.6)
     flow.tap("paymentBtn")
-    stayed_46 = flow.visible("enterShippingAddressTV")
     zip_err_46 = flow.visible("zipErrorTV")
     zip_msg_46 = flow.text_of("zipErrorTV") if zip_err_46 else ""
     flow.scroll_up(0.8)
+    stayed_46 = flow.visible("enterShippingAddressTV")
     name_err_gone = not flow.visible("fullNameErrorTV")
     ok_46 = stayed_46 and zip_err_46 and ("zip" in zip_msg_46.lower()) and name_err_gone
     tc46 = flow.record(
@@ -231,8 +231,8 @@ def test_checkout_a48268(driver):
     start = time.monotonic()
     flow.scroll_down(0.6)
     flow.tap("paymentBtn")
-    stayed_48 = flow.visible("enterPaymentMethodTV")
     flow.scroll_up(0.8)
+    stayed_48 = flow.visible("enterPaymentMethodTV")
     err_cname = flow.visible("nameErrorTV")
     err_cnum_iv = flow.visible("cardNumberErrorIV")
     err_cexp = flow.visible("expirationDateErrorTV")
@@ -405,8 +405,8 @@ def test_checkout_extended_a48268(driver):
     flow.fill("countryET", "Vietnam", scroll=True)
     flow.scroll_down(0.6)
     flow.tap("paymentBtn")
-    stayed_63 = flow.visible("enterShippingAddressTV")
     flow.scroll_up(0.8)
+    stayed_63 = flow.visible("enterShippingAddressTV")
     err_63 = all((
         flow.visible("fullNameErrorTV"),
         flow.visible("address1ErrorTV"),
@@ -448,11 +448,14 @@ def test_checkout_extended_a48268(driver):
     flow.tap("billingAddressCB")
     flow.scroll_to_id("paymentBtn")
     flow.tap("paymentBtn")
-    stayed_65 = flow.visible("enterPaymentMethodTV")
     flow.scroll_to_id("fullNameErrorTV")
     err_top = flow.visible("fullNameErrorTV") and flow.visible("address1ErrorTV") and flow.visible("cityErrorTV")
     flow.scroll_to_id("zipErrorTV")
     err_bottom = flow.visible("zipErrorTV") and flow.visible("countryErrorTV")
+    flow.scroll_to_id("enterPaymentMethodTV")
+    if not flow.visible("enterPaymentMethodTV"):
+        flow.scroll_up(0.9)
+    stayed_65 = flow.visible("enterPaymentMethodTV")
     tc65 = flow.record(
         "TC-65", start,
         f"Giữ màn thẻ={stayed_65}, lỗi Billing trên={err_top}, dưới={err_bottom}",
