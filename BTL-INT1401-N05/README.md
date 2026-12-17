@@ -7,12 +7,14 @@ Nguyễn Vũ Khanh (A48376) phụ trách giỏ hàng và khung tích hợp. Bả
 
 ## Kết quả thực tế
 
+[Nguyễn Vũ Khanh – A48376](BangChung/A48376/) lưu [24 kết quả JSON và báo cáo lượt một](BangChung/A48376/L1/). Đối chiếu từng mã với ảnh trong [anh/](anh/). Ví dụ TC-01 có [kết quả](BangChung/A48376/L1/TC-01.json) và [ảnh](anh/TC-01-L1.png).
+
 | Phạm vi | Bằng chứng |
 |---|---|
-| TC-01–08 thêm hàng, TC-09–16 đổi số lượng, TC-17–24 xóa hàng | [8 bộ dữ liệu, mỗi bộ 3 điểm kiểm tra](BangChung/L1/kq.xml). Đạt 24/24. |
+| TC-01–08 thêm hàng, TC-09–16 đổi số lượng, TC-17–24 xóa hàng | [8 bộ dữ liệu, mỗi bộ 3 điểm kiểm tra](BangChung/A48376/L1/kq.xml). Đạt 24/24. |
 | TC-25 đăng nhập và đặt đơn mô phỏng | [Xem đơn](BangChung/Demo/review.png) · [Hoàn tất](anh/TC-25-L1.png). Một Backpack giá 29,99 USD cộng 5,99 USD vận chuyển. |
-| TC-26 cấp quyền vị trí khi thiếu GMS | [Ảnh ứng dụng dừng](anh/TC-26-L1.png) · [Log BUG-01](BangChung/L1/BUG-01.txt). BUG-01 chờ xác nhận YC-36. Chưa tạo Jira. |
-| Lặp cùng phiên bản | [9/9 bài pytest](BangChung/kiemtra.xml). Quá trình lặp trên cùng APK không thay thế L2 sau sửa. |
+| TC-26 cấp quyền vị trí khi thiếu GMS | [Ảnh ứng dụng dừng](anh/TC-26-L1.png) · [Log BUG-01](BangChung/A48376/L1/BUG-01.txt). BUG-01 chờ xác nhận YC-36. Chưa tạo Jira. |
+| Lặp cùng phiên bản | [9/9 bài pytest](BangChung/A48376/kiemtra.xml). Quá trình lặp trên cùng APK không thay thế L2 sau sửa. |
 | GitHub Actions | [Lần chạy 49734764910](https://github.com/ktphu1612/ktpm-class6/actions/runs/49734764910) thành công. Tải N05-API34 trong Artifacts để xem HTML, Allure, JUnit, ảnh và log. |
 
 Mở Dashboard.html tại máy để xem số liệu L1. Sheet 12 là ảnh chụp số liệu của lượt này. Khi ghép ca hoặc thay lượt, cập nhật lại các chỉ số, ghi chú, ma trận và báo cáo. Thời gian đo ở giỏ bao gồm lệnh Appium và đọc giao diện. Ba ngưỡng là đề xuất nội bộ, chưa phải cam kết của nhà cung cấp.
