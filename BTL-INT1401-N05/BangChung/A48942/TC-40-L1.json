@@ -1,0 +1,1 @@
+{"code": "TC-40", "time": "2026-12-17T09:46:55", "seconds": 36.798, "actual": "Tổng 22 thẻ; 2 thẻ đầu=[('Sauce Labs Onesie', '$ 7.99'), ('Sauce Labs Bike Light', '$ 9.99')]; cuối=('Sauce Labs Fleece Jacket (red)', '$ 49.99'); đơn điệu tăng=True; có mức trùng=True", "passed": true, "image": "anh/TC-40-L1.png"}
