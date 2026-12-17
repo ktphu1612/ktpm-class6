@@ -1,9 +1,9 @@
 # Kiểm thử Android • INT1401 • Nhóm N05
 
-**Sauce Labs My Demo App 2.3.0 (27) · Android 14 · 16/12/2026**
-Nguyễn Vũ Khanh (A48376) phụ trách giỏ hàng và khung tích hợp. Bản 0.1 dùng cho lượt một. Chưa đủ điều kiện nộp cuối kỳ.
+**Sauce Labs My Demo App 2.3.0 (27) · Android · 16–17/12/2026**
+Nguyễn Vũ Khanh (A48376) phụ trách giỏ hàng và khung tích hợp. Bản 0.2 tổng hợp năm thành viên. Chưa đủ điều kiện nộp cuối kỳ.
 
-[Hồ sơ Excel](HoSo/INT1401_Nhom05_HoSoKiemThu.xlsx) · [Đặc tả](HoSo/INT1401_Nhom05_DacTaYeuCau.docx) · [Kế hoạch](HoSo/INT1401_Nhom05_KeHoachKiemThu.docx) · [Tổng kết L1](HoSo/INT1401_Nhom05_BaoCaoTongKet.docx) · [Dashboard ngoại tuyến](Dashboard.html)
+[Hồ sơ Excel](HoSo/INT1401_Nhom05_HoSoKiemThu.xlsx) · [Đặc tả](HoSo/INT1401_Nhom05_DacTaYeuCau.docx) · [Kế hoạch](HoSo/INT1401_Nhom05_KeHoachKiemThu.docx) · [Tổng kết](HoSo/INT1401_Nhom05_BaoCaoTongKet.docx) · [Dashboard ngoại tuyến](Dashboard.html)
 
 ## Kết quả thực tế
 
@@ -17,7 +17,14 @@ Nguyễn Vũ Khanh (A48376) phụ trách giỏ hàng và khung tích hợp. Bả
 | Lặp cùng phiên bản | [9/9 bài pytest](BangChung/A48376/kiemtra.xml). Quá trình lặp trên cùng APK không thay thế L2 sau sửa. |
 | GitHub Actions | [Lần chạy 49734764910](https://github.com/ktphu1612/ktpm-class6/actions/runs/49734764910) thành công. Tải N05-API34 trong Artifacts để xem HTML, Allure, JUnit, ảnh và log. |
 
-Mở Dashboard.html tại máy để xem số liệu L1. Sheet 12 là ảnh chụp số liệu của lượt này. Khi ghép ca hoặc thay lượt, cập nhật lại các chỉ số, ghi chú, ma trận và báo cáo. Thời gian đo ở giỏ bao gồm lệnh Appium và đọc giao diện. Ba ngưỡng là đề xuất nội bộ, chưa phải cam kết của nhà cung cấp.
+### Tổng hợp trước sửa
+
+[Dashboard](Dashboard.html) và [nhật ký nhóm](NhatKy/NhatKy_N05.docx) ghi nhận 71 ca, 65 đạt, 4 không đạt, TC-58 bị chặn do DNS và TC-26 chờ xác nhận. Sheet 10 có 71 dòng L1 và 10 dòng L2 của Việt. Dùng L2 khi trùng mã. Ảnh AVD của Việt có hậu tố L1 do kịch bản đặt tên, đối chiếu theo thư mục L2 và thời điểm trong JSON. Chưa có bộ ảnh gốc L1 của Việt trong repo.
+
+- [Khanh L3](BangChung/A48376/L3/result.xml) đạt 9/9 bài, bao phủ TC-01–25. [Việt L3](BangChung/A49047/L3/result.xml) đạt 6/10 ca. DNS chặn TC-58. BTL14 thiếu GMS nên bỏ qua TC-61, TC-62, TC-71. Giữ nguyên tên ảnh do script sinh trong mỗi thư mục.
+- Sheet 13 ghi số lượt chạy tự động. KBA-11 và KBA-12 có ca xfail được dự kiến trước, vẫn tính không đạt ở sheet 10. Chưa có lượt kiểm thử sau sửa.
+- BUG-A48942-01 → [BUG-02](anh/BUG-02.png) cho TC-38. BUG-A48268-01 → [BUG-03](anh/BUG-03.png) cho TC-49 và TC-66. BUG-A48268-02 → [BUG-04](anh/BUG-04.png) cho TC-69. Cần xác minh quy tắc thẻ demo ở YC-27. BUG-01 vẫn hoãn.
+- TC-62 kiểm tra dừng và bật lại theo dõi với GMS nên ghép vào YC-35. TC-26 kiểm tra thiếu GMS ở YC-36. TC-58 chưa xác minh được chính sách HTTP.
 
 ## Kiểm thử trên GitHub
 
@@ -30,10 +37,10 @@ Sau khi merge vào `main`, GitHub chạy lại kiểm thử. Nếu đạt, artif
 ## Kiểm tra trước khi gửi PR
 
 - **Sheet 03.** Ghi nguồn, phiên bản và cách kiểm chứng từng yêu cầu. Nếu là “Phỏng đoán”, hỏi cô hoặc chủ hệ thống. Ghi lại câu trả lời, ngày, nguồn và cập nhật mức tin cậy phù hợp trước khi kết luận lỗi. Việc tái hiện triệu chứng không tự chứng minh hành vi mong đợi.
-- **Ví dụ TC-26.** Trên AVD thiếu GMS, log ghi ứng dụng dừng. YC-36 chưa được duyệt nên để trống kết luận ở sheet 10, giải thích ở cột L và dùng dấu “—” ở sheet 14. BUG-01 giữ mã để truy vết, tạm hoãn phân loại. L1 có 25 ca đạt, 1 ca chờ kết luận trong 26 ca đã chạy. Chỉ tính lỗi đã xác nhận khi tổng hợp chỉ số.
+- **Ví dụ TC-26.** Trên AVD thiếu GMS, log ghi ứng dụng dừng. YC-36 chưa được duyệt nên để trống kết luận ở sheet 10, giải thích ở cột L và dùng dấu “—” ở sheet 14. BUG-01 giữ mã để truy vết, tạm hoãn phân loại. Chỉ tính lỗi đã xác nhận khi tổng hợp chỉ số.
 - **Sheet 06 và 07A.** Thử cả dữ liệu hợp lệ, không hợp lệ và biên có căn cứ. Ví dụ tài khoản khóa, URL sai, trường bắt buộc trống, danh sách ở phần tử đầu và cuối. Nếu có giới hạn n, thử n−1, n, n+1 khi thao tác được. Nếu không có biên số thì ghi rõ lý do và kiểm tra chuyển trạng thái. Có thể bổ sung dữ liệu cho ca hiện có, ghi kết quả từng biến thể riêng.
 - **Mẫu 3A.** Xem [test_cart.py](kichban_tu_dong/test_cart.py). Mỗi bài KBA-10 đến KBA-13 có ba khối riêng. `# Arrange` chuẩn bị trạng thái và dữ liệu. `# Act` thao tác và lưu giá trị hoặc ảnh trước khi đổi màn hình. `# Assert` đối chiếu các giá trị đã lưu với kỳ vọng.
-- **Dung lượng.** Tại bản tổng L1, sheet 08 còn 20 dòng nhập (17–36), sheet 09 còn 15 dòng (17–31). Mỗi bạn dùng 3 mã DL và 3 bước. Mỗi bộ dữ liệu có thể ghi nhiều biến thể, mỗi bước có thể tham chiếu nhiều TC. Khi cần thêm dòng, thống nhất với người ghép trước khi mở rộng bảng, sao chép đúng định dạng và kiểm tra vùng công thức, danh sách chọn, ghi chú.
+- **Dung lượng.** Bản tổng hợp đã dùng 22 bộ dữ liệu và 22 bước. Mỗi bạn dùng 3 mã DL và 3 bước. Mỗi bộ dữ liệu có thể ghi nhiều biến thể, mỗi bước có thể tham chiếu nhiều TC. Khi cần thêm dòng, thống nhất với người ghép trước khi mở rộng bảng, sao chép đúng định dạng và kiểm tra vùng công thức, danh sách chọn, ghi chú.
 
 | Thành viên | DL và bước | Dòng ghép trong sheet 08 và 09 | Kịch bản | Mã sự cố tạm đầu tiên |
 |---|---|---|---|---|
@@ -59,15 +66,10 @@ Mở đúng bản Excel mang mã sinh viên trong ThanhVien. Mỗi bản sử d�
 | [Kiều Thiên Phú](ThanhVien/A48546.xlsx) | Đăng nhập, đăng xuất, trạng thái phiên | 13–18 | 09–11 | 27–35 |
 | [Bùi Anh Minh](ThanhVien/A48942.xlsx) | Danh mục, sắp xếp, chi tiết | 19–24 | 12–14 | 36–44 |
 | [Nguyễn Vũ Khanh](HoSo/INT1401_Nhom05_HoSoKiemThu.xlsx) | Thêm, đổi số lượng, xóa | 01–12 | 01–06 | 01–24 |
-| [Đinh Văn Thanh](ThanhVien/A48268.xlsx) | Giao hàng, thanh toán, xác nhận đơn | 25–30 | 15–17 | 45–53 |
-| [Lê Văn Việt](ThanhVien/A49047.xlsx) | Đánh giá, WebView, vị trí | 31–36 | 18–20 | 54–62 |
+| [Đinh Văn Thanh](ThanhVien/A48268.xlsx) | Giao hàng, thanh toán, xác nhận đơn | 25–30 | 15–17 | 45–53, 63–70 |
+| [Lê Văn Việt](ThanhVien/A49047.xlsx) | Đánh giá, WebView, vị trí | 31–36 | 18–20 | 54–62, 71 |
 
-YC-37, KB-07, TC-25 thuộc luồng chung. KB-08, TC-26 kiểm tra YC-36. Khi bổ sung vị trí, giữ TC-26 và BUG-01 trong dòng YC-36 hiện có. Không tạo thêm dòng YC-36. Đề xuất phân công này cần nhóm thống nhất.
-
-1. Tạo nhánh cá nhân từ nhánh tích hợp N05. Xác minh SRS ở sheet 03, điền 05, 06, 07A, 08, 09 theo thứ tự. Gắn từng ca với đúng yêu cầu trong số các mã gợi ý. Chừa nguyên cột công thức.
-2. Chạy tay trên APK đã chốt, lưu ảnh theo tên anh/TC-27-L1.png. Điền 10 và 11 khi có lỗi. Che thông tin thật. Điền 13 nếu đã có kịch bản tự động, rà sheet 14 theo từng YC.
-3. Tạo Pull Request ghi dải mã TC, nhờ một bạn rà soát. Khi ghép, chỉ sao chép giá trị ở các cột nhập liệu. Ghép tiếp từ dòng 15 của sheet 05 và 06, dòng 34 của 07A, dòng 17 của 08 và 09, dòng 33 của 10 và dòng 26 của 13. Cập nhật dòng YC tương ứng ở sheet 03 và 14.
-4. Nếu hoàn thành cả 36 ca mới, nhóm có 62 ca. Mức tối thiểu là 60. Khi ghi thêm L2, mở rộng vùng nhật ký nếu thiếu chỗ để không đè lên ghi chú của cô.
+YC-37, KB-07, TC-25 thuộc luồng chung. KB-08, TC-26 kiểm tra YC-36. Bản tổng hợp đã dùng đến TC-71. Khi thêm ca, cập nhật đúng dòng theo mã và mở rộng vùng nhập cùng danh sách chọn trước khi ghi. Giữ nguyên phần 07B và ghi chú cuối sheet 10.
 
 ## Chạy lại trên Android Studio
 
