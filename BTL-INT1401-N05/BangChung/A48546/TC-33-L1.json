@@ -1,0 +1,1 @@
+{"code": "TC-33", "time": "2026-12-17T00:47:00", "actual": "Menu khi chưa đăng nhập=['Catalog', 'WebView', 'QR Code Scanner', 'Geo Location', 'Drawing', 'About', 'Reset App State', 'FingerPrint', 'Virtual USB', 'Crash app (debug)', 'Log In']", "passed": true, "image": "anh/TC-33-L1.png"}
