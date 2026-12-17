@@ -18,7 +18,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 
 PKG = "com.saucelabs.mydemoapp.android"
-OUT = Path(os.getenv("EVIDENCE_DIR", "BangChung/A49047"))
+OUT = Path(os.getenv("EVIDENCE_DIR", "ketqua"))
 LOCATION_PERMISSIONS = (
     "android.permission.ACCESS_FINE_LOCATION",
     "android.permission.ACCESS_COARSE_LOCATION",
@@ -118,7 +118,7 @@ class Extras:
         )
 
     def save(self, code, actual, passed, extra=None):
-        suffix = f"{code}-L1"
+        suffix = code
         screenshot = OUT / f"{suffix}.png"
         attempt = 2
         while screenshot.exists():
@@ -167,6 +167,15 @@ def _grant_dialog(d, values, button_ids=(), timeout=8):
         return label or (button_ids[0] if button_ids else values[0])
     except TimeoutException as exc:
         raise AssertionError("Không tìm thấy nút cấp quyền Android") from exc
+
+
+def _choose_geo_dialog(c, values, button_ids=None):
+    """Click permission dialog if already open on Geo Location, else tap startBtn first."""
+    try:
+        return _grant_dialog(c.d, values, button_ids=button_ids, timeout=3)
+    except AssertionError:
+        c.id("startBtn").click()
+        return _grant_dialog(c.d, values, button_ids=button_ids, timeout=8)
 
 
 def _webview_result(d):
@@ -267,7 +276,7 @@ def test_webview_url(driver, url, code):
         result, actual = _webview_result(driver) or ("unknown", "Không có kết quả WebView")
 
     if result == "network":
-        c.save(code, actual, False, {"blocked": True, "reason": "Lỗi phân giải DNS"})
+        c.save(code, actual, False, {"blocked": True, "reason": "Lỗi tải URL trong WebView"})
         dismiss = driver.find_elements(By.ID, "android:id/button1")
         if dismiss and dismiss[0].is_displayed():
             dismiss[0].click()
@@ -316,25 +325,23 @@ def test_location_permission_denied(driver):
         c.open_geo_location()
 
         # Act
-        try:
-            choice = _grant_dialog(driver, deny_texts, button_ids=deny_ids, timeout=3)
-        except AssertionError:
-            c.id("startBtn").click()
-            choice = _grant_dialog(driver, deny_texts, button_ids=deny_ids, timeout=8)
+        choice = _choose_geo_dialog(c, deny_texts, button_ids=deny_ids)
         try:
             if c.d.is_keyboard_shown():
                 c.d.hide_keyboard()
         except Exception:
             pass
+        state = _adb(serial, "dumpsys", "package", PKG)
+        denied = all(f"{p}: granted=false" in state for p in LOCATION_PERMISSIONS)
         c.save(
             "TC-60",
-            f"Đã chọn {choice}; app không được cấp quyền",
-            True,
+            f"Đã chọn {choice}. Android từ chối cả hai quyền={denied}",
+            denied,
             {"permission": "denied"},
         )
 
         # Assert
-        assert choice
+        assert choice and denied, "Không xác nhận được trạng thái từ chối quyền"
     finally:
         for btn_id in deny_ids:
             els = driver.find_elements(By.ID, btn_id)
@@ -356,10 +363,16 @@ def test_location_grant_once_on_google_apis(driver):
     c.open_geo_location()
 
     # Act
-    c.id("startBtn").click()
-    choice = _grant_dialog(
-        driver,
-        ["ONLY THIS TIME", "Only this time", "CHỈ LẦN NÀY", "Precise"],
+    choice = _choose_geo_dialog(
+        c,
+        ["ONLY THIS TIME", "Only this time", "CHỈ LẦN NÀY", "Chỉ lần này"],
+        button_ids=["com.android.permissioncontroller:id/permission_allow_one_time_button"],
+    )
+    if c.id("startBtn").is_enabled():
+        c.id("startBtn").click()
+    subprocess.run(
+        ["adb", "-s", os.environ["ANDROID_SERIAL"], "emu", "geo", "fix", "-122.084", "37.4219983"],
+        check=False, capture_output=True, text=True,
     )
 
     latitude = c.wait.until(
@@ -368,15 +381,19 @@ def test_location_grant_once_on_google_apis(driver):
     longitude = c.wait.until(
         lambda d: d.find_element(By.ID, PKG + ":id/longitudeTV").text
     )
+    permission_state = _adb(os.environ["ANDROID_SERIAL"], "dumpsys", "package", PKG)
+    once = any("ONE_TIME" in line and "granted=true" in line
+               and any(p in line for p in LOCATION_PERMISSIONS)
+               for line in permission_state.splitlines())
     c.save(
         "TC-61",
-        f"Cấp quyền={choice}; latitude={latitude}; longitude={longitude}",
-        bool(latitude and longitude),
+        f"Cấp quyền={choice}, ONE_TIME={once}; latitude={latitude}; longitude={longitude}",
+        bool(once and latitude and longitude),
         {"permission": choice, "latitude": latitude, "longitude": longitude},
     )
 
     # Assert
-    assert latitude and longitude
+    assert once and latitude and longitude
 
 
 @pytest.mark.skipif(
@@ -387,28 +404,60 @@ def test_location_stop_then_restart(driver):
     # Arrange
     c = Extras(driver)
     _require_google_apis_avd(c, "TC-62")
+    serial = os.environ["ANDROID_SERIAL"]
+    for perm in reversed(LOCATION_PERMISSIONS):
+        _adb(serial, "pm", "grant", PKG, perm)
     c.open_geo_location()
 
-    # Act
-    c.id("stopBtn").click()
-    stopped_lat = c.wait.until(
-        lambda d: d.find_element(By.ID, PKG + ":id/latitudeTV").text
-    )
-    c.id("startBtn").click()
-    time.sleep(1)
-    restarted_lat = c.wait.until(
-        lambda d: d.find_element(By.ID, PKG + ":id/latitudeTV").text
-    )
-    c.save(
-        "TC-62",
-        f"Dừng: {stopped_lat}; khởi động lại: {restarted_lat}",
-        stopped_lat is not None and restarted_lat is not None,
-        {"stopped_latitude": stopped_lat, "restarted_latitude": restarted_lat},
-    )
+    def move(lat):
+        result = subprocess.run(
+            ["adb", "-s", serial, "emu", "geo", "fix", "-122.084", str(lat)],
+            check=True, capture_output=True, text=True,
+        )
+        assert "OK" in result.stdout, result.stdout
 
-    # Assert
-    assert stopped_lat is not None
-    assert restarted_lat is not None
+    def near(lat):
+        try:
+            return abs(float(c.id("latitudeTV").text.replace(",", ".")) - lat) < 0.0002
+        except ValueError:
+            return False
+
+    def track(lat):
+        # LocationFragment requests setNumUpdates(1), which a cached fix can consume before adb geo fix lands.
+        if c.id("startBtn").is_enabled():
+            c.id("startBtn").click()
+        move(lat)
+        try:
+            WebDriverWait(driver, 5, poll_frequency=0.25).until(lambda _: near(lat))
+            return True
+        except TimeoutException:
+            if c.id("startBtn").is_enabled():
+                c.id("startBtn").click()
+            move(round(lat + 0.00001, 7))
+            try:
+                c.wait.until(lambda _: near(lat))
+                return True
+            except TimeoutException:
+                return False
+
+    initial, changed = 37.4219983, 37.4319983
+    try:
+        # Act
+        assert track(initial), "Không nhận được tọa độ A ban đầu"
+        c.id("stopBtn").click()
+        move(changed)
+        frozen = True
+        for _ in range(4):
+            time.sleep(0.5)
+            frozen = frozen and near(initial)
+        resumed = track(changed)
+        c.save("TC-62", f"Stop giữ A trong 2 s={frozen}, Start nhận B={resumed}",
+               frozen and resumed, {"A": initial, "B": changed})
+
+        # Assert
+        assert frozen and resumed
+    finally:
+        move(initial)
 
 
 def test_location_permission_grant(driver):
@@ -449,9 +498,8 @@ def test_location_permission_grant(driver):
     ]
     choice = "Đã được cấp trước"
     if not already_granted:
-        c.id("startBtn").click()
-        choice = _grant_dialog(
-            driver,
+        choice = _choose_geo_dialog(
+            c,
             [
                 "WHILE USING THE APP",
                 "While using the app",
@@ -463,7 +511,8 @@ def test_location_permission_grant(driver):
                 "Cho phép",
             ],
         )
-    c.id("startBtn").click()
+    if c.id("startBtn").is_enabled():
+        c.id("startBtn").click()
 
     permission_details = _adb(serial, "dumpsys", "package", PKG)
     granted_permissions = [

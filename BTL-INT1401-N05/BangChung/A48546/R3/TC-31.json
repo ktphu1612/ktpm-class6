@@ -1,0 +1,1 @@
+{"code": "TC-31", "time": "2026-12-17T16:03:58", "actual": "Về màn Login=True; còn ở Products=False; menu sau đăng xuất=['Catalog', 'WebView', 'QR Code Scanner', 'Geo Location', 'Drawing', 'About', 'Reset App State', 'FingerPrint', 'Virtual USB', 'Crash app (debug)', 'Log In']", "passed": true, "image": "BangChung/A48546/R3/TC-31.png"}

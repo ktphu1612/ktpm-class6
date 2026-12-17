@@ -1,0 +1,1 @@
+{"code": "TC-39", "time": "2026-12-17T15:59:56", "seconds": 7.734, "actual": "4 tùy chọn=['Name - Ascending', 'Name - Descending', 'Price - Ascending', 'Price - Descending']; Z–A đầu=['Test.allTheThings() T-Shirt (yellow)', 'Test.allTheThings() T-Shirt (turquoise)']; A–Z đầu=['Sauce Labs Backpack', 'Sauce Labs Backpack (green)']", "passed": true, "image": "anh/TC-39-L1.png"}

@@ -283,12 +283,15 @@ def test_checkout_a48268(driver):
     on_payment = flow.wait.until(
         lambda d: flow.text_of("enterPaymentMethodTV") == "Enter a payment method"
     )
+    flow.scroll_to_id("billingAddressCB")
+    billing_default = flow.at("billingAddressCB").get_attribute("checked") == "true"
     tc47 = flow.record(
         "TC-47", start,
-        f"Chuyển tới màn Enter a payment method={on_payment}",
-        bool(on_payment),
+        f"Chuyển tới màn Enter a payment method={on_payment}, billing checked={billing_default}",
+        bool(on_payment and billing_default),
     )
 
+    flow.scroll_up(0.8)
     # TC-48: Để trống 4 trường thẻ -> báo lỗi trên cả 4 trường (lưu ý cardNumber dùng cardNumberErrorIV).
     start = time.monotonic()
     flow.scroll_down(0.6)
@@ -395,10 +398,14 @@ def test_checkout_a48268(driver):
     assert cart_empty
 
 
+class UnexpectedReview(AssertionError):
+    """Đã tới Review dù dữ liệu thử không hợp lệ theo giả định của nhóm."""
+
+
 @pytest.mark.xfail(
     reason="BUG-A48268-01: CheckoutFragment chỉ kiểm tra chuỗi rỗng ở expirationDateET, cho qua hạn 13/20; chờ xác nhận YC-27",
-    raises=AssertionError,
-    strict=False,
+    raises=UnexpectedReview,
+    strict=True,
 )
 def test_invalid_expiry_a48268(driver):
     """TC-49 / BUG-A48268-01 • Nhập ngày hết hạn 13/20 ở bước thanh toán."""
@@ -447,6 +454,8 @@ def test_invalid_expiry_a48268(driver):
     flow.logout_if_needed()
 
     # Assert
+    if on_review:
+        raise UnexpectedReview(tc49["actual"])
     assert stayed_on_payment, f"TC-49 • BUG-A48268-01: {tc49['actual']}"
 
 
@@ -573,8 +582,8 @@ def test_checkout_extended_a48268(driver):
 
 @pytest.mark.xfail(
     reason="BUG-A48268-01: CheckoutFragment chấp nhận ngày hết hạn quá hạn 01/20; biên CVV maxLength=3 đạt; chờ xác nhận YC-27",
-    raises=AssertionError,
-    strict=False,
+    raises=UnexpectedReview,
+    strict=True,
 )
 def test_expired_card_and_cvv_boundary_a48268(driver):
     """TC-66 • Kiểm tra biên CVV 4 chữ số (maxLength=3) và thẻ hết hạn 01/20."""
@@ -624,6 +633,8 @@ def test_expired_card_and_cvv_boundary_a48268(driver):
 
     # Assert
     assert cvv_actual == "123", f"CVV không bị giới hạn 3 chữ số: {cvv_actual}"
+    if on_review:
+        raise UnexpectedReview(tc66["actual"])
     assert stayed_on_payment, f"TC-66 • BUG-A48268-01: {tc66['actual']}"
 
 
@@ -729,8 +740,8 @@ def test_checkout_bva_multi_product_a48268(driver):
 
 @pytest.mark.xfail(
     reason="BUG-A48268-02: CheckoutFragment chỉ kiểm tra chuỗi rỗng ở securityCodeET, chấp nhận CVV 2 chữ số '12'; chờ xác nhận YC-27",
-    raises=AssertionError,
-    strict=False,
+    raises=UnexpectedReview,
+    strict=True,
 )
 def test_short_cvv_boundary_a48268(driver):
     """TC-69 / BUG-A48268-02 • Biên dưới Security Code 2 chữ số ('12')."""
@@ -771,7 +782,7 @@ def test_short_cvv_boundary_a48268(driver):
     )
     if on_review:
         flow.scroll_to_id("cardHolderTV")
-    observed = f"Nhập CVV 2 chữ số '{cvv_typed}', mở Review your order={on_review}"
+    observed = f"Độ dài CVV thực nhập={len(cvv_typed)}, mở Review your order={on_review}"
     tc69 = flow.record(
         "TC-69", start, observed, stayed_on_payment, extra_png="BUG-A48268-02.png",
     )
@@ -779,4 +790,6 @@ def test_short_cvv_boundary_a48268(driver):
 
     # Assert
     assert cvv_typed == "12", f"Giá trị CVV thực nhập không khớp: {cvv_typed}"
+    if on_review:
+        raise UnexpectedReview(tc69["actual"])
     assert stayed_on_payment, f"TC-69 • BUG-A48268-02: {tc69['actual']}"

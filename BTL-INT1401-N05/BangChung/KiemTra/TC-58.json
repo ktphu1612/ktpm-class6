@@ -1,0 +1,9 @@
+{
+  "code": "TC-58",
+  "time": "2026-12-17T16:09:42",
+  "actual": "net::ERR_NAME_NOT_RESOLVED",
+  "passed": false,
+  "screenshot": "BangChung\\KiemTra\\TC-58.png",
+  "blocked": true,
+  "reason": "Lỗi phân giải DNS"
+}

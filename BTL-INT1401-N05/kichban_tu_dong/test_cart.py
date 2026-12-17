@@ -38,8 +38,10 @@ class Cart:
         elapsed = round(time.monotonic() - start, 3)
         if not self.d.save_screenshot(str(OUT / (code + ".png"))):
             raise OSError(f"Không lưu được ảnh {code}")
-        row = dict(code=code, time=datetime.now().isoformat(timespec="seconds"),
-                   seconds=elapsed, actual=actual, passed=ok)
+        limit = 5 if 9 <= index <= 16 else 10
+        row = dict(limit_seconds=limit, within_limit=elapsed <= limit,
+                   code=code, time=datetime.now().isoformat(timespec="seconds"),
+                   seconds=elapsed, actual=actual, functional_ok=ok, passed=ok and elapsed <= limit)
         (OUT / (code + ".json")).write_text(json.dumps(row, ensure_ascii=False), encoding="utf8")
         return row
 
@@ -54,6 +56,9 @@ class Cart:
         return self.record(index, start, f"{name} × {qty}, huy hiệu {badge}, {items}, {price}", ok)
 
     def prepare(self):
+        if not self.d.find_elements(By.ID, PKG + ":id/productRV"):
+            self.d.terminate_app(PKG)
+            self.d.activate_app(PKG)
         self.at("productRV")
         if self.d.find_elements(By.ID, PKG + ":id/cartTV"):
             pytest.fail("Giỏ phải trống trước khi chạy")
@@ -61,16 +66,42 @@ class Cart:
             pytest.fail("Cần danh mục A–Z với Backpack ở đầu")
 
     def scroll(self, percent=0.8):
+        rect = self.d.get_window_rect()
         self.d.execute_script("mobile: swipeGesture", {
-            "left": 80, "top": 300, "width": 550, "height": 900, "direction": "up", "percent": percent})
+            "left": int(rect["width"] * 0.12),
+            "top": int(rect["height"] * 0.22),
+            "width": int(rect["width"] * 0.76),
+            "height": int(rect["height"] * 0.62),
+            "direction": "up",
+            "percent": percent,
+        })
+
+    def scroll_to(self, by, value, percent=0.85, attempts=3):
+        for _ in range(attempts):
+            els = self.d.find_elements(by, value)
+            if els and els[0].is_displayed():
+                return els[0]
+            self.scroll(percent)
+        return self.wait.until(lambda d: d.find_element(by, value))
+
+    def open_backpack(self):
+        self.tap("productIV")
+        try:
+            WebDriverWait(
+                self.d, 5, poll_frequency=0.25,
+                ignored_exceptions=(NoSuchElementException, StaleElementReferenceException),
+            ).until(lambda d: d.find_element(By.ID, PKG + ":id/rattingLL"))
+        except Exception:
+            if self.d.find_elements(By.ID, PKG + ":id/productRV"):
+                self.tap("productIV")
+            self.at("rattingLL")
 
     def form(self, fields):
         for key, value in fields.items():
             self.at(key).send_keys(value)
             if self.d.is_keyboard_shown():
                 self.d.hide_keyboard()
-        self.scroll()
-        self.tap("paymentBtn")
+        self.scroll_to(By.ID, PKG + ":id/paymentBtn").click()
 
 
 @pytest.mark.parametrize("case", range(1, 9))
@@ -83,11 +114,13 @@ def test_cart(driver, case):
     # Act
     # Ghi lại từng trạng thái trước khi thao tác tiếp theo thay đổi giỏ.
     start = time.monotonic()
-    c.tap("productIV")
-    c.scroll(0.85)
-    c.wait.until(lambda d: d.find_element(By.ACCESSIBILITY_ID, color + " color")).click()
+    c.open_backpack()
+    c.scroll(0.75)
+    c.scroll_to(By.ACCESSIBILITY_ID, color + " color").click()
+    if n > 1:
+        c.scroll_to(By.ID, PKG + ":id/plusIV")
     c.quantity(n - 1)
-    c.tap("cartBt")
+    c.scroll_to(By.ID, PKG + ":id/cartBt").click()
     c.at("cartTV")
     c.tap("cartRL")
     added = c.snapshot(case, start, n)
@@ -108,7 +141,11 @@ def test_cart(driver, case):
 
     # Assert
     for result in (added, updated, removed):
-        assert result["passed"], f"{result['code']} • {result['actual']}"
+        assert result["functional_ok"], f"{result['code']} • {result['actual']}"
+        assert result["within_limit"], (
+            f"{result['code']} vượt ngưỡng nội bộ của nhóm: "
+            f"{result['seconds']} s > {result['limit_seconds']} s"
+        )
     assert catalog == "Products"
 
 
@@ -129,9 +166,8 @@ def test_checkout(driver):
     c.tap("loginBtn")
     c.at("productRV")
     product = c.at("titleTV").text
-    c.tap("productIV")
-    c.scroll()
-    c.tap("cartBt")
+    c.open_backpack()
+    c.scroll_to(By.ID, PKG + ":id/cartBt").click()
     c.at("cartTV")
     c.tap("cartRL")
     cart_product = c.at("titleTV").text
