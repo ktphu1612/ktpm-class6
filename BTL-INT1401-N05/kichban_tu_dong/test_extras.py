@@ -422,26 +422,35 @@ def test_location_stop_then_restart(driver):
         except ValueError:
             return False
 
+    def track(lat):
+        # LocationFragment requests setNumUpdates(1), which a cached fix can consume before adb geo fix lands.
+        if c.id("startBtn").is_enabled():
+            c.id("startBtn").click()
+        move(lat)
+        try:
+            WebDriverWait(driver, 5, poll_frequency=0.25).until(lambda _: near(lat))
+            return True
+        except TimeoutException:
+            if c.id("startBtn").is_enabled():
+                c.id("startBtn").click()
+            move(round(lat + 0.00001, 7))
+            try:
+                c.wait.until(lambda _: near(lat))
+                return True
+            except TimeoutException:
+                return False
+
     initial, changed = 37.4219983, 37.4319983
     try:
         # Act
-        if c.id("startBtn").is_enabled():
-            c.id("startBtn").click()
-        move(initial)
-        c.wait.until(lambda _: near(initial))
+        assert track(initial), "Không nhận được tọa độ A ban đầu"
         c.id("stopBtn").click()
         move(changed)
         frozen = True
         for _ in range(4):
             time.sleep(0.5)
             frozen = frozen and near(initial)
-        c.id("startBtn").click()
-        move(changed)
-        try:
-            c.wait.until(lambda _: near(changed))
-            resumed = True
-        except TimeoutException:
-            resumed = False
+        resumed = track(changed)
         c.save("TC-62", f"Stop giữ A trong 2 s={frozen}, Start nhận B={resumed}",
                frozen and resumed, {"A": initial, "B": changed})
 
