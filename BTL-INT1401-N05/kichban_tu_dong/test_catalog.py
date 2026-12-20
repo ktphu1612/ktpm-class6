@@ -23,6 +23,8 @@ from selenium.common.exceptions import (
 )
 from selenium.webdriver.support.ui import WebDriverWait
 
+from page_objects import CatalogPage
+
 PKG = "com.saucelabs.mydemoapp.android"
 OUT = Path(os.getenv("EVIDENCE_DIR", "ketqua"))
 BOUNDS_RE = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
@@ -44,6 +46,7 @@ class Catalog:
 
     def __init__(self, driver):
         self.d = driver
+        self.page = CatalogPage(driver, timeout=30)
         self.wait = WebDriverWait(
             driver,
             30,
@@ -54,19 +57,20 @@ class Catalog:
                 WebDriverException,
             ),
         )
+        self.page.wait = self.wait
         OUT.mkdir(parents=True, exist_ok=True)
 
     def at(self, key):
-        return self.wait.until(lambda d: d.find_element(By.ID, f"{PKG}:id/{key}"))
+        return self.page.wait_for_id(key)
 
     def tap(self, key):
         try:
-            self.at(key).click()
+            self.page.click_id(key)
         except StaleElementReferenceException:
-            self.at(key).click()
+            self.page.click_id(key)
 
     def text_of(self, key):
-        return self.at(key).text.strip()
+        return self.page.text_of(key)
 
     def swipe(self, direction, percent=0.85):
         size = self.d.get_window_size()
@@ -169,8 +173,7 @@ class Catalog:
         return collected, footer
 
     def open_sort_dialog(self):
-        self.tap("sortIV")
-        self.wait.until(lambda d: d.find_element(By.ID, f"{PKG}:id/sortTV"))
+        self.page.open_sort_options()
         time.sleep(0.3)
         root = ET.fromstring(self.d.page_source)
         options = [
@@ -186,16 +189,12 @@ class Catalog:
         return options
 
     def select_sort(self, option_text):
-        self.open_sort_dialog()
-        self.wait.until(
-            lambda d: d.find_element(By.XPATH, f'//*[@text="{option_text}"]')
-        ).click()
+        self.page.choose_sort(option_text)
         self.wait.until(lambda d: not d.find_elements(By.ID, f"{PKG}:id/sortTV"))
         time.sleep(0.4)
 
     def open_product_at(self, index):
-        self.wait.until(lambda d: len(d.find_elements(By.ID, f"{PKG}:id/productIV")) > index)
-        self.d.find_elements(By.ID, f"{PKG}:id/productIV")[index].click()
+        self.page.open_product(index)
         self.wait.until(
             lambda d: not d.find_elements(By.ID, f"{PKG}:id/productRV")
             and d.find_elements(By.ID, f"{PKG}:id/priceTV")

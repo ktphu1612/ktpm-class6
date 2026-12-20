@@ -16,6 +16,15 @@ from selenium.common.exceptions import (
 )
 from selenium.webdriver.support.ui import WebDriverWait
 
+from page_objects import (
+    CatalogPage,
+    GeoLocationPage,
+    MenuPage,
+    ProductDetailPage,
+    RatingPage,
+    WebViewPage,
+)
+
 
 PKG = "com.saucelabs.mydemoapp.android"
 OUT = Path(os.getenv("EVIDENCE_DIR", "ketqua"))
@@ -47,6 +56,12 @@ def _reset_location_permissions(serial):
 class Extras:
     def __init__(self, driver):
         self.d = driver
+        self.catalog_page = CatalogPage(driver, timeout=12)
+        self.product_page = ProductDetailPage(driver, timeout=12)
+        self.menu_page = MenuPage(driver, timeout=12)
+        self.rating_page = RatingPage(driver, timeout=12)
+        self.webview_page = WebViewPage(driver, timeout=12)
+        self.geo_page = GeoLocationPage(driver, timeout=12)
         self.wait = WebDriverWait(
             driver,
             12,
@@ -97,20 +112,18 @@ class Extras:
 
     def open_backpack_detail(self):
         self.reset_to_catalog()
-        self.wait.until(lambda d: d.find_element(By.ID, PKG + ":id/productRV"))
-        self.id("productIV").click()
-        self.wait.until(lambda d: d.find_element(By.ID, PKG + ":id/rattingLL"))
+        self.catalog_page.wait_until_loaded()
+        self.catalog_page.open_product()
+        self.product_page.wait_until_loaded()
 
     def open_webview(self):
         self.reset_to_catalog()
-        self.open_menu()
-        self.tap_text("WebView")
-        self.wait.until(lambda d: d.find_element(By.ID, PKG + ":id/urlET"))
+        self.menu_page.select("WebView")
+        self.webview_page.wait_until_loaded()
 
     def open_geo_location(self):
         self.reset_to_catalog()
-        self.open_menu()
-        self.tap_text("Geo Location")
+        self.menu_page.select("Geo Location")
         self.wait.until(
             lambda d: d.find_elements(By.ID, PKG + ":id/startBtn")
             or d.find_elements(By.ID, "com.android.permissioncontroller:id/permission_deny_button")
@@ -223,26 +236,23 @@ def test_rating_stars(driver, stars, code):
     c.open_backpack_detail()
 
     # Act
-    c.id(f"start{stars}IV").click()
-    thank_you = c.wait.until(
-        lambda d: d.find_element(By.ID, PKG + ":id/sortTV").text
-    )
+    thank_you = c.rating_page.submit_stars(stars)
     c.save(code, thank_you, thank_you == "Thank you for submitting your review!")
 
     # Assert
     assert thank_you == "Thank you for submitting your review!"
-    c.id("closeBt").click()
+    c.rating_page.close_dialog()
 
 
 def test_rating_close(driver):
     # Arrange
     c = Extras(driver)
     c.open_backpack_detail()
-    c.id("start1IV").click()
+    c.rating_page.submit_stars(1)
     c.wait.until(lambda d: d.find_element(By.ID, PKG + ":id/sortTV"))
 
     # Act
-    c.id("closeBt").click()
+    c.rating_page.close_dialog()
     c.wait.until(lambda d: d.find_element(By.ID, PKG + ":id/rattingLL"))
     detail_visible = c.wait.until(
         lambda d: d.find_element(By.ID, PKG + ":id/rattingLL").is_displayed()
@@ -264,11 +274,7 @@ def test_webview_url(driver, url, code):
     c.open_webview()
 
     # Act
-    field = c.id("urlET")
-    field.clear()
-    if url:
-        field.send_keys(url)
-    c.id("goBtn").click()
+    c.webview_page.navigate_to(url)
 
     try:
         result, actual = c.wait.until(_webview_result)
@@ -369,18 +375,13 @@ def test_location_grant_once_on_google_apis(driver):
         button_ids=["com.android.permissioncontroller:id/permission_allow_one_time_button"],
     )
     if c.id("startBtn").is_enabled():
-        c.id("startBtn").click()
+        c.geo_page.start()
     subprocess.run(
         ["adb", "-s", os.environ["ANDROID_SERIAL"], "emu", "geo", "fix", "-122.084", "37.4219983"],
         check=False, capture_output=True, text=True,
     )
 
-    latitude = c.wait.until(
-        lambda d: d.find_element(By.ID, PKG + ":id/latitudeTV").text
-    )
-    longitude = c.wait.until(
-        lambda d: d.find_element(By.ID, PKG + ":id/longitudeTV").text
-    )
+    latitude, longitude = c.geo_page.coordinates()
     permission_state = _adb(os.environ["ANDROID_SERIAL"], "dumpsys", "package", PKG)
     once = any("ONE_TIME" in line and "granted=true" in line
                and any(p in line for p in LOCATION_PERMISSIONS)
@@ -425,14 +426,14 @@ def test_location_stop_then_restart(driver):
     def track(lat):
         # LocationFragment requests setNumUpdates(1), which a cached fix can consume before adb geo fix lands.
         if c.id("startBtn").is_enabled():
-            c.id("startBtn").click()
+            c.geo_page.start()
         move(lat)
         try:
             WebDriverWait(driver, 5, poll_frequency=0.25).until(lambda _: near(lat))
             return True
         except TimeoutException:
             if c.id("startBtn").is_enabled():
-                c.id("startBtn").click()
+                c.geo_page.start()
             move(round(lat + 0.00001, 7))
             try:
                 c.wait.until(lambda _: near(lat))
@@ -444,7 +445,7 @@ def test_location_stop_then_restart(driver):
     try:
         # Act
         assert track(initial), "Không nhận được tọa độ A ban đầu"
-        c.id("stopBtn").click()
+        c.geo_page.stop()
         move(changed)
         frozen = True
         for _ in range(4):
@@ -512,7 +513,7 @@ def test_location_permission_grant(driver):
             ],
         )
     if c.id("startBtn").is_enabled():
-        c.id("startBtn").click()
+        c.geo_page.start()
 
     permission_details = _adb(serial, "dumpsys", "package", PKG)
     granted_permissions = [
@@ -520,12 +521,7 @@ def test_location_permission_grant(driver):
         for permission in LOCATION_PERMISSIONS
         if f"{permission}: granted=true" in permission_details
     ]
-    latitude = c.wait.until(
-        lambda d: d.find_element(By.ID, PKG + ":id/latitudeTV").text
-    )
-    longitude = c.wait.until(
-        lambda d: d.find_element(By.ID, PKG + ":id/longitudeTV").text
-    )
+    latitude, longitude = c.geo_page.coordinates()
 
     c.save(
         "TC-71",

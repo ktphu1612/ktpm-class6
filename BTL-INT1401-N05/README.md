@@ -39,15 +39,72 @@
 ## Tự động hóa (3A), CI/CD & Jira
 
 - **1 luồng tự động hóa & CI/CD:** Workflow `.github/workflows/n05.yml` tự động dựng máy ảo Android 14 (Google APIs), cài APK `2.3.0 (27)`, chạy `pytest` (`Appium 3.8.0` + `UiAutomator2 8.7.0`) trên mỗi Pull Request và khi merge `main`, xuất artifact `N05-API34` / `N05-main` (báo cáo HTML, JUnit XML, Allure, ảnh & log).
+- **Tổ chức POM:** Các page object nằm trong [kichban_tu_dong/page_objects/](kichban_tu_dong/page_objects/): `BasePage` dùng chung wait/locator; các lớp trang tách riêng Danh mục, Chi tiết sản phẩm, Giỏ hàng, Đăng nhập/Menu, Thanh toán, Đánh giá, WebView và Vị trí. Các `test_*.py` giữ phần chuẩn bị ca kiểm thử, luồng nghiệp vụ, xác nhận và lưu bằng chứng.
 - **Jira:** Đã tạo dự án `N05` trên [Jira Board #42](https://dinhvanthanh22032005.atlassian.net/jira/software/projects/N05/boards/42) (`5` Epic, `37` Story `YC-01..37`, `70` Task `TC-01..71` trừ `TC-26`, và `3` Bug `N05-76..78` tương ứng `BUG-02..04`; `BUG-01` ghi nhận chờ duyệt ở Story `N05-114`). Xem bảng đối chiếu tại [NhatKy/DoiChieuJira.md](NhatKy/DoiChieuJira.md).
 
 ## Chạy lại nhanh
 
-```powershell
-# 1. Cài phụ thuộc & chạy toàn bộ bộ kiểm thử tự động (cần emulator + Appium đang chạy ở cổng 4731)
-python -m pip install -r kichban_tu_dong/requirements.txt
-python -m pytest kichban_tu_dong -v -rxXs --junitxml="ketqua/result.xml" --html="ketqua/index.html" --self-contained-html
+### Yêu cầu
 
-# 2. Sinh lại Dashboard thống kê ngoại tuyến từ file Excel
+- Windows, Python và Android SDK Platform Tools (`adb`) đã cài đặt.
+- Emulator Android đang chạy; ứng dụng Sauce Labs My Demo App `2.3.0 (build 27)` (`com.saucelabs.mydemoapp.android`) đã được cài trên emulator.
+- Node.js/npm và Appium `3.8.0`, kèm driver UiAutomator2 `8.7.0`.
+
+Kiểm tra emulator đã được nhận diện:
+
+```powershell
+adb devices
+```
+
+Serial thường có dạng `emulator-5554`. Nếu chưa cài Appium/driver, chạy:
+
+```powershell
+npm install --global appium@3.8.0
+appium driver install uiautomator2@8.7.0
+```
+
+### Cài thư viện Python
+
+Chạy tại thư mục gốc `BTL-INT1401-N05`:
+
+```powershell
+python -m pip install -r kichban_tu_dong\requirements.txt
+```
+
+### Chạy kiểm thử
+
+Mở **Terminal 1** và khởi động Appium (bộ kiểm thử mặc định kết nối cổng `4731`):
+
+```powershell
+appium --address 127.0.0.1 --port 4731 --log-level warn
+```
+
+Giữ terminal này đang chạy. Mở **Terminal 2**, chuyển tới thư mục gốc dự án, đặt serial theo kết quả `adb devices`, sau đó chạy toàn bộ test:
+
+```powershell
+$env:ANDROID_SERIAL = "emulator-5554"
+$env:APPIUM_URL = "http://127.0.0.1:4731"
+New-Item -ItemType Directory -Force ketqua | Out-Null
+python -m pytest kichban_tu_dong -v -rxXs --junitxml="ketqua\result.xml" --html="ketqua\index.html" --self-contained-html
+```
+
+Chạy riêng một nhóm test, ví dụ:
+
+```powershell
+python -m pytest kichban_tu_dong\test_login.py -v
+python -m pytest kichban_tu_dong\test_catalog.py -v
+```
+
+Hoặc chạy một test theo tên:
+
+```powershell
+python -m pytest kichban_tu_dong\test_login.py::test_login_valid -v
+```
+
+Bằng chứng (ảnh/JSON) và báo cáo được lưu trong `ketqua`. Có thể đổi thư mục bằng biến môi trường `EVIDENCE_DIR`, ví dụ `$env:EVIDENCE_DIR = "ketqua-lan-2"`. Các test UI cần emulator và Appium đang hoạt động; chỉ chạy pytest collection (`--collect-only`) không thực hiện thao tác trên ứng dụng.
+
+### Tạo lại Dashboard
+
+```powershell
 python tao_dashboard.py
 ```

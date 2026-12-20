@@ -14,6 +14,8 @@ from selenium.common.exceptions import (
 )
 from selenium.webdriver.support.ui import WebDriverWait
 
+from page_objects import CheckoutPage
+
 PKG = "com.saucelabs.mydemoapp.android"
 OUT = Path(os.getenv("EVIDENCE_DIR", "ketqua"))
 
@@ -21,6 +23,7 @@ OUT = Path(os.getenv("EVIDENCE_DIR", "ketqua"))
 class CheckoutFlow:
     def __init__(self, driver):
         self.d = driver
+        self.page = CheckoutPage(driver, timeout=30)
         OUT.mkdir(parents=True, exist_ok=True)
         self.wait = WebDriverWait(
             driver,
@@ -28,25 +31,25 @@ class CheckoutFlow:
             poll_frequency=0.25,
             ignored_exceptions=(NoSuchElementException, StaleElementReferenceException, WebDriverException),
         )
+        self.page.wait = self.wait
 
     def at(self, key):
-        return self.wait.until(lambda d: d.find_element(By.ID, f"{PKG}:id/{key}"))
+        return self.page.wait_for_id(key)
 
     def tap(self, key):
         try:
-            self.at(key).click()
+            self.page.click_id(key)
         except StaleElementReferenceException:
-            self.at(key).click()
+            self.page.click_id(key)
 
     def visible(self, key):
         try:
-            els = self.d.find_elements(By.ID, f"{PKG}:id/{key}")
-            return bool(els and els[0].is_displayed())
+            return self.page.is_visible(key)
         except StaleElementReferenceException:
             return False
 
     def text_of(self, key):
-        return self.at(key).text.strip()
+        return self.page.text_of(key)
 
     def _swipe(self, direction, percent=0.8):
         size = self.d.get_window_size()
@@ -81,14 +84,7 @@ class CheckoutFlow:
     def fill(self, key, value, scroll=False):
         if scroll and not self.visible(key):
             self.scroll_down(0.6)
-        el = self.at(key)
-        el.clear()
-        el.send_keys(value)
-        try:
-            if self.d.is_keyboard_shown():
-                self.d.hide_keyboard()
-        except Exception:
-            pass
+        self.page.fill_field(key, value)
 
     def record(self, code, start, actual, ok, extra_png=None):
         elapsed = round(time.monotonic() - start, 3)

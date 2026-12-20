@@ -13,6 +13,8 @@ from pathlib import Path
 from appium.webdriver.common.appiumby import AppiumBy as By
 from selenium.webdriver.support.ui import WebDriverWait
 
+from page_objects import LoginPage, MenuPage
+
 PKG = "com.saucelabs.mydemoapp.android"
 OUT = Path(os.getenv("EVIDENCE_DIR", "ketqua"))
 DRAWER_RETRY = 6
@@ -23,6 +25,8 @@ class Session:
 
     def __init__(self, driver):
         self.d = driver
+        self.menu_page = MenuPage(driver, timeout=20)
+        self.login_page = LoginPage(driver, timeout=20)
         self.wait = WebDriverWait(driver, 20, poll_frequency=0.25)
         OUT.mkdir(parents=True, exist_ok=True)
 
@@ -61,7 +65,7 @@ class Session:
         raise AssertionError("Không mở được ngăn kéo menu")
 
     def menu_items(self):
-        return [e.text for e in self.d.find_elements(By.ID, PKG + ":id/itemTV")]
+        return self.menu_page.items()
 
     def close_menu(self):
         size = self.d.get_window_size()
@@ -71,11 +75,9 @@ class Session:
 
     def tap_item(self, label):
         """UiAutomator2 đặt tên thuộc tính là resource-id, không phải id."""
-        els = self.d.find_elements(
-            By.XPATH, f'//*[@resource-id="{PKG}:id/itemTV" and @text="{label}"]')
-        if not els:
+        if label not in self.menu_items():
             raise AssertionError(f"Không có mục menu {label!r}; menu hiện tại: {self.menu_items()}")
-        els[0].click()
+        self.menu_page.select(label)
         time.sleep(1.3)
 
     # ---------- nghiệp vụ ----------
@@ -91,9 +93,7 @@ class Session:
             self.close_menu()
             return
         self.tap_item("Log In")
-        self.at("username1TV").click()
-        time.sleep(0.6)
-        self.at("loginBtn").click()
+        self.login_page.login_with_first_sample_user()
         self.wait.until(lambda d: d.find_element(By.ID, PKG + ":id/productRV"))
         time.sleep(0.8)
 

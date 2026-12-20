@@ -10,6 +10,8 @@ from appium.webdriver.common.appiumby import AppiumBy as By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.common.exceptions import NoSuchElementException, StaleElementReferenceException
 
+from page_objects import CartPage, CatalogPage, CheckoutPage, LoginPage, MenuPage, ProductDetailPage
+
 PKG = "com.saucelabs.mydemoapp.android"
 OUT = Path(os.getenv("EVIDENCE_DIR", "ketqua"))
 CASES = [("Black", 1, 1), ("Blue", 2, -1), ("Gray", 3, 1), ("Green", 4, -1),
@@ -19,6 +21,12 @@ CASES = [("Black", 1, 1), ("Blue", 2, -1), ("Gray", 3, 1), ("Green", 4, -1),
 class Cart:
     def __init__(self, driver):
         self.d = driver
+        self.catalog_page = CatalogPage(driver, timeout=10)
+        self.product_page = ProductDetailPage(driver, timeout=10)
+        self.cart_page = CartPage(driver, timeout=10)
+        self.checkout_page = CheckoutPage(driver, timeout=10)
+        self.menu_page = MenuPage(driver, timeout=10)
+        self.login_page = LoginPage(driver, timeout=10)
         self.wait = WebDriverWait(
             driver, 10, poll_frequency=0.25,
             ignored_exceptions=(NoSuchElementException, StaleElementReferenceException))
@@ -30,8 +38,7 @@ class Cart:
         self.at(key).click()
 
     def quantity(self, delta):
-        for _ in range(abs(delta)):
-            self.tap("plusIV" if delta > 0 else "minusIV")
+        self.cart_page.change_quantity(delta)
 
     def record(self, index, start, actual, ok):
         code = f"TC-{index:02}"
@@ -59,10 +66,10 @@ class Cart:
         if not self.d.find_elements(By.ID, PKG + ":id/productRV"):
             self.d.terminate_app(PKG)
             self.d.activate_app(PKG)
-        self.at("productRV")
+        self.catalog_page.wait_until_loaded()
         if self.d.find_elements(By.ID, PKG + ":id/cartTV"):
             pytest.fail("Giỏ phải trống trước khi chạy")
-        if self.at("titleTV").text != "Sauce Labs Backpack":
+        if self.catalog_page.first_product_title() != "Sauce Labs Backpack":
             pytest.fail("Cần danh mục A–Z với Backpack ở đầu")
 
     def scroll(self, percent=0.8):
@@ -85,23 +92,18 @@ class Cart:
         return self.wait.until(lambda d: d.find_element(by, value))
 
     def open_backpack(self):
-        self.tap("productIV")
+        self.catalog_page.open_product()
         try:
-            WebDriverWait(
-                self.d, 5, poll_frequency=0.25,
-                ignored_exceptions=(NoSuchElementException, StaleElementReferenceException),
-            ).until(lambda d: d.find_element(By.ID, PKG + ":id/rattingLL"))
+            self.product_page.wait_until_loaded()
         except Exception:
             if self.d.find_elements(By.ID, PKG + ":id/productRV"):
-                self.tap("productIV")
-            self.at("rattingLL")
+                self.catalog_page.open_product()
+            self.product_page.wait_until_loaded()
 
     def form(self, fields):
-        for key, value in fields.items():
-            self.at(key).send_keys(value)
-            if self.d.is_keyboard_shown():
-                self.d.hide_keyboard()
-        self.scroll_to(By.ID, PKG + ":id/paymentBtn").click()
+        self.checkout_page.fill_fields(fields)
+        self.scroll_to(By.ID, PKG + ":id/paymentBtn")
+        self.checkout_page.submit()
 
 
 @pytest.mark.parametrize("case", range(1, 9))
@@ -116,13 +118,15 @@ def test_cart(driver, case):
     start = time.monotonic()
     c.open_backpack()
     c.scroll(0.75)
-    c.scroll_to(By.ACCESSIBILITY_ID, color + " color").click()
+    c.scroll_to(By.ACCESSIBILITY_ID, color + " color")
+    c.product_page.choose_color(color + " color")
     if n > 1:
         c.scroll_to(By.ID, PKG + ":id/plusIV")
-    c.quantity(n - 1)
-    c.scroll_to(By.ID, PKG + ":id/cartBt").click()
+    c.product_page.change_quantity(n - 1)
+    c.scroll_to(By.ID, PKG + ":id/cartBt")
+    c.product_page.add_to_cart()
     c.at("cartTV")
-    c.tap("cartRL")
+    c.cart_page.open()
     added = c.snapshot(case, start, n)
 
     start = time.monotonic()
@@ -130,13 +134,13 @@ def test_cart(driver, case):
     updated = c.snapshot(case + 8, start, n + change)
 
     start = time.monotonic()
-    c.tap("removeBt")
+    c.cart_page.remove_item()
     title = c.at("noItemTitleTV").text
     button = c.at("shoppingBt").text
     empty = not driver.find_elements(By.ID, PKG + ":id/cartTV")
     removed = c.record(case + 16, start, f"{title}, {button}, ẩn huy hiệu = {empty}",
                        empty and title == "No Items" and button == "Go Shopping")
-    c.tap("shoppingBt")
+    c.cart_page.continue_shopping()
     catalog = c.at("productTV").text
 
     # Assert
@@ -160,11 +164,9 @@ def test_checkout(driver):
                 expirationDateET="1230", securityCodeET="123")
 
     # Act
-    c.tap("menuIV")
-    c.wait.until(lambda d: d.find_element(By.XPATH, '//*[@text="Log In"]')).click()
-    c.tap("username1TV")
-    c.tap("loginBtn")
-    c.at("productRV")
+    c.menu_page.select("Log In")
+    c.login_page.login_with_first_sample_user()
+    c.catalog_page.wait_until_loaded()
     product = c.at("titleTV").text
     c.open_backpack()
     c.scroll_to(By.ID, PKG + ":id/cartBt").click()
